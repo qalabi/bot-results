@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "generated_at": null,
+  "mode": "demo",
+  "account": {
+    "type": "demo",
+    "broker": null,
+    "currency": "USD",
+    "leverage": null,
+    "starting_balance": null,
+    "balance": null,
+    "equity": null,
+    "open_positions": 0
+  },
+  "trades": [],
+  "notes": ""
+}
