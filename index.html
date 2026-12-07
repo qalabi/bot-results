@@ -299,7 +299,7 @@ footer p{margin:0 0 6px}
       buy: "شراء", sell: "بيع",
       liveCurve: "منحنى الرصيد (ديمو)",
       stampLine: "آخر تحديث: ", noStamp: "–",
-      wStop: "ستوب", wSession: "إغلاق الجلسة", wManual: "يدوي", wTp: "هدف", wOther: "أخرى",
+      wStop: "ستوب", wSession: "إغلاق الجلسة", wManual: "يدوي", wTp: "هدف", wOther: "أخرى", wCloseAll: "إغلاق الكل",
       localTime: "الأوقات بتوقيت جهازك."
     },
     en: {
@@ -323,7 +323,7 @@ footer p{margin:0 0 6px}
       buy: "Buy", sell: "Sell",
       liveCurve: "Balance curve (demo)",
       stampLine: "Last updated: ", noStamp: "–",
-      wStop: "stop", wSession: "session close", wManual: "manual", wTp: "take profit", wOther: "other",
+      wStop: "stop", wSession: "session close", wManual: "manual", wTp: "take profit", wOther: "other", wCloseAll: "close all",
       localTime: "Times shown in your device's timezone."
     }
   };
@@ -519,7 +519,7 @@ footer p{margin:0 0 6px}
       var d = String(tr.direction||tr.side||"").toLowerCase();
       var v = Number(tr.net_usd !== undefined && tr.net_usd !== null ? tr.net_usd : (tr.profit_usd||0));
       var why = String(tr.close_reason||"other");
-      var wmap = {stop:t("wStop"), session_close:t("wSession"), session:t("wSession"), manual:t("wManual"), take_profit:t("wTp")};
+      var wmap = {stop:t("wStop"), session_close:t("wSession"), session:t("wSession"), manual:t("wManual"), take_profit:t("wTp"), tp:t("wTp"), closeall:t("wCloseAll")};
       var when = function(x){ if (!x) return "–"; var d = new Date(x);
         return isNaN(d) ? "–" : dshort(d) + " · " + hm(d); };
       return "<tr><td class='sym'>"+ (tr.symbol||"–") +"</td>"+
