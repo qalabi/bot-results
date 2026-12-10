@@ -29,15 +29,16 @@ jobs:
 
       - name: tick
         env:
-          BOT_RULE: fade
-          LIVE_OUT: live.json
+          BOT_RULE: breakout
+          LIVE_OUT: data/live.json
         run: python engine/engine.py
 
       - name: save state
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          git add live.json engine/state.json engine/trades.jsonl
+          touch engine/trades.jsonl
+          git add data/live.json engine/state.json engine/trades.jsonl
           if git diff --cached --quiet; then
             echo "no change this tick"
           else
