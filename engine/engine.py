@@ -286,8 +286,22 @@ def tick() -> dict:
     # 2) دخول جديد لو مسموح
     if entries_allowed and risk_ok and state["trades_today"] < MAX_TRADES_DAY and len(state["open"]) < MAX_OPEN:
         held = {t["symbol"] for t in state["open"]}
+        # صفقة واحدة لكل زوج في اليوم: بنمنع الدخول التاني على نفس الزوج
+        # حتى لو الصفقة الأولى اتقفلت (وقف) في نفس اليوم.
+        done_today = set()
+        if TRADES_PATH.exists():
+            for _line in TRADES_PATH.read_text(encoding="utf-8").splitlines():
+                _line = _line.strip()
+                if not _line:
+                    continue
+                try:
+                    _row = json.loads(_line)
+                except Exception:
+                    continue
+                if str(_row.get("open_time") or "")[:10] == today:
+                    done_today.add(_row.get("symbol"))
         for symbol, info in market.items():
-            if symbol in held:
+            if symbol in held or symbol in done_today:
                 continue
             if len(state["open"]) >= MAX_OPEN or state["trades_today"] >= MAX_TRADES_DAY:
                 break
