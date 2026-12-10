@@ -43,5 +43,6 @@ jobs:
             echo "no change this tick"
           else
             git commit -m "tick: $(date -u +%FT%TZ)"
+            git pull --rebase --autostash
             git push
           fi
