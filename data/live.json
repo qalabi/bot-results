@@ -1,17 +1,14 @@
 {
-  "schema": 1,
-  "generated_at": null,
-  "mode": "demo",
-  "account": {
-    "type": "demo",
-    "broker": null,
-    "currency": "USD",
-    "leverage": null,
-    "starting_balance": null,
-    "balance": null,
-    "equity": null,
-    "open_positions": 0
-  },
-  "trades": [],
-  "notes": ""
+ "generated_at": "2026-12-10T15:19:40Z",
+ "mode": "paper",
+ "account": {
+  "type": "paper",
+  "currency": "USD",
+  "starting_balance": 10000.0,
+  "balance": 10000.0,
+  "equity": 10000.0,
+  "open_positions": 0
+ },
+ "open": [],
+ "trades": []
 }
