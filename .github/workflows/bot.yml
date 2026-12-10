@@ -6,7 +6,7 @@ name: bot
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/15 4-20 * * *"
   workflow_dispatch:
 
 permissions:
