@@ -568,6 +568,8 @@ footer p{margin:0 0 6px}
 
   applyLang();
   loadLive();
+  setInterval(loadLive, 60000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) loadLive(); });
   var rz; window.addEventListener("resize", function(){
     clearTimeout(rz);
     rz = setTimeout(function(){
