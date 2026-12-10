@@ -6,8 +6,9 @@
 القاعدة الميكانيكية اللي على صفحة النتايج: كسر هاي أو لو اليوم اللي فات.
 - الأزواج المسموحة: EURUSD و GBPUSD و USDJPY بس.
 - المعادن ممنوعة (ذهب/فضة/بلاتين/بلاديوم) — البوت بيرفضها بالكود.
-- وقف 2500 نقطة، مفيش هدف، قفل كل حاجة 01:30 القاهرة (23:30 UTC).
-- مفيش دخول جديد قبل 01:00 UTC.
+- وقف 100 نقطة، مفيش هدف.
+- البوت شغال بس من 06:00 لـ22:30 القاهرة (04:00-20:30 UTC)، وأي صفقة
+  مفتوحة بتتقفل عند 22:30، ومفيش دخول جديد بعد كده لحد 06:00.
 - مخاطرة 1% من الرصيد للصفقة، أقصى صفقتين مفتوحتين، أقصى 5 صفقات في اليوم،
   ولو خسارة اليوم وصلت 3% مفيش دخول جديد.
 
@@ -42,22 +43,23 @@ TRADES_PATH = BASE / "trades.jsonl"
 LIVE_PATH = BASE / "live.json"
 
 PAIRS = {
-    "EURUSD": dict(yahoo="EURUSD=X", digits=5, contract=100000, stop=0.0250, stop_fade=0.0100, quote="USD"),
-    "GBPUSD": dict(yahoo="GBPUSD=X", digits=5, contract=100000, stop=0.0250, stop_fade=0.0100, quote="USD"),
-    "USDJPY": dict(yahoo="USDJPY=X", digits=3, contract=100000, stop=2.500, stop_fade=1.000, quote="JPY"),
+    "EURUSD": dict(yahoo="EURUSD=X", digits=5, contract=100000, stop=0.0100, stop_fade=0.0100, quote="USD"),
+    "GBPUSD": dict(yahoo="GBPUSD=X", digits=5, contract=100000, stop=0.0100, stop_fade=0.0100, quote="USD"),
+    "USDJPY": dict(yahoo="USDJPY=X", digits=3, contract=100000, stop=1.000, stop_fade=1.000, quote="JPY"),
 }
 
-# القاعدة اللي بتشتغل: "fade" بتاخد عكس الكسر (اللي قاس عليه أحسن)،
-# و"breakout" هي القاعدة القديمة اللي على صفحة النتايج.
-RULE = os.environ.get("BOT_RULE", "fade")
+# القاعدة اللي بتشتغل: "breakout" هي اللي عدّت الاختبار على تلات شرائح
+# (تدريب/تحقق/محجوزة) بمتوسط +0.028R للصفقة على سنتين و1108 صفقة.
+# "fade" اتجرّبت وطلعت سالبة على كل الشرائح، ولسه موجودة لو حبنا نقارن.
+RULE = os.environ.get("BOT_RULE", "breakout")
 
 START_BALANCE = 10000.0
 RISK_PCT = 1.0
 MAX_OPEN = 2
 MAX_TRADES_DAY = 5
 MAX_DAILY_LOSS_PCT = 2.0
-NO_ENTRY_UNTIL = (1, 0)      # UTC — 03:00 القاهرة
-SESSION_CLOSE = (23, 30)     # UTC — 01:30 القاهرة
+NO_ENTRY_UNTIL = (4, 0)      # UTC — 06:00 القاهرة: أول وقت مسموح للدخول
+SESSION_CLOSE = (20, 30)     # UTC — 22:30 القاهرة: مفيش دخول بعده وبنقفل المفتوح
 BREAKOUT_MAX_AGE_MIN = 45
 BLOCKED_METAL_MARKS = ("XAU", "XAG", "XPT", "XPD", "GOLD", "SILVER", "PLATINUM", "PALLADIUM")
 MODE = "paper"
@@ -265,10 +267,12 @@ def tick() -> dict:
             net = round(pnl_usd(symbol, direction, trade["volume"], trade["open_price"], close_price), 2)
             state["balance"] = round(state["balance"] + net, 2)
             row = dict(trade)
+            risk = trade.get("risk_usd") or (state["balance"] * RISK_PCT / 100.0)
             row.update({
                 "close_time": iso(now),
                 "close_price": close_price,
                 "net": net,
+                "r": round(net / risk, 4) if risk else 0.0,
                 "close_reason": reason,
             })
             with TRADES_PATH.open("a", encoding="utf-8") as fh:
@@ -329,6 +333,7 @@ def tick() -> dict:
                 "tp": 0.0,
                 "stop_dist": stop_dist,
                 "rule": RULE,
+                "risk_usd": round(state["balance"] * RISK_PCT / 100.0, 2),
                 "prev_high": prev_high,
                 "prev_low": prev_low,
             }
@@ -354,7 +359,7 @@ def tick() -> dict:
     if halt:
         notes.append("البوت موقوف (halt.txt موجود) — إدارة الصفقات المفتوحة شغالة، مفيش دخول جديد")
     elif not entries_allowed and not session_close:
-        notes.append("نافذة الدخول مقفولة لحد 01:00 UTC")
+        notes.append("بره نافذة التشغيل (06:00-22:30 القاهرة) — مفيش دخول جديد")
     if not risk_ok:
         notes.append("خسارة اليوم وصلت الحد — مفيش دخول جديد النهاردة")
     state["last_note"] = " · ".join(notes[:6])
@@ -440,7 +445,7 @@ def status_text(result=None) -> str:
             fmt_price(symbol, info["prev_high"]), fmt_price(symbol, info["prev_low"])))
     if (result or {}).get("notes"):
         lines.append("· " + " · ".join(result["notes"][:6]))
-    rule_ar = "عكس الكسر (fade) بوقف 100 نقطة" if RULE == "fade" else "كسر هاي/لو اليوم اللي فات بوقف 2500 نقطة"
+    rule_ar = "عكس الكسر (fade)" if RULE == "fade" else "كسر هاي/لو اليوم اللي فات"
     lines.append("القاعدة: %s · مفيش ذهب · خطر 1%% للصفقة · حد خسارة اليوم 2%%" % rule_ar)
     return "\n".join(lines)
 
