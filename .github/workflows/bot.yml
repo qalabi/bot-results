@@ -76,6 +76,22 @@ jobs:
           python -m pip install --disable-pip-version-check --no-input MetaTrader5
           python -c "import MetaTrader5, sys; print('TICK_PIP=ok version=' + MetaTrader5.__version__)"
 
+      - name: start MT5 terminal
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = "C:\Program Files\MetaTrader 5\terminal64.exe"
+          if (-not (Test-Path $exe)) { throw "MT5 terminal not found" }
+          Start-Process -FilePath $exe -ArgumentList "/portable" | Out-Null
+          $deadline = (Get-Date).AddMinutes(3)
+          while ((Get-Date) -lt $deadline) {
+            $p = Get-Process terminal64 -ErrorAction SilentlyContinue
+            if ($p) { "TICK_TERMINAL=running pid=$($p.Id)"; break }
+            Start-Sleep -Seconds 3
+          }
+          if (-not (Get-Process terminal64 -ErrorAction SilentlyContinue)) { throw "MT5 terminal process did not start" }
+          Start-Sleep -Seconds 20
+
       - name: preflight (demo guard)
         shell: pwsh
         env:
@@ -84,16 +100,19 @@ jobs:
           MT5_SERVER: ${{ secrets.MT5_SERVER }}
         run: |
           $ErrorActionPreference = "Stop"
-          $out = ""
-          for ($i = 1; $i -le 4; $i++) {
+          $json = $null
+          for ($i = 1; $i -le 6; $i++) {
             $out = (python engine/mt5_exec.py --selftest 2>&1 | Out-String)
+            Write-Output "TICK_ATTEMPT=$i"
             Write-Output $out
-            if ($out -match '"ok": true') { break }
-            if ($i -lt 4) { Start-Sleep -Seconds 15 }
+            $line = ($out -split "`n" | Where-Object { $_ -match '^\s*\{' } | Select-Object -Last 1)
+            if ($line) { try { $json = $line | ConvertFrom-Json } catch { $json = $null } }
+            if ($json -and $json.ok -eq $true) { break }
+            if ($i -lt 6) { Start-Sleep -Seconds 30 }
           }
-          if ($out -notmatch '"ok": true') { throw "preflight: could not connect or log in" }
-          if ($out -notmatch '"demo": true') { throw "preflight: account is not demo, refusing to trade" }
-          if ($out -notmatch ('"login": ' + $env:MT5_LOGIN)) { throw "preflight: logged into an unexpected account" }
+          if (-not ($json -and $json.ok -eq $true)) { throw "preflight: could not connect or log in" }
+          if ($json.result.demo -ne $true) { throw "preflight: account is not demo, refusing to trade" }
+          if ([string]$json.result.login -ne $env:MT5_LOGIN) { throw "preflight: logged into an unexpected account" }
           "TICK_PREFLIGHT=demo login=$env:MT5_LOGIN server=$env:MT5_SERVER"
 
       - name: tick
@@ -130,3 +149,15 @@ jobs:
             git push
             "TICK_COMMIT=" + (git rev-parse --short HEAD)
           }
+
+      - name: terminal log on failure
+        if: failure()
+        shell: pwsh
+        run: |
+          $logdir = Join-Path $env:APPDATA "MetaTrader 5\logs"
+          if (Test-Path $logdir) {
+            Get-ChildItem $logdir -Filter *.log | Sort-Object LastWriteTime | Select-Object -Last 1 | ForEach-Object {
+              "TICK_LOG=$($_.FullName)"
+              Get-Content $_.FullName -Tail 50
+            }
+          } else { "TICK_LOG=none" }
