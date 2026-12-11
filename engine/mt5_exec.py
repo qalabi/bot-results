@@ -89,7 +89,8 @@ class MT5Executor:
             **kwargs,
         ) if creds.get("login") else mt5.initialize(path=self.path, **kwargs) if self.path else mt5.initialize()
         if not ok:
-            raise RuntimeError("فشل الاتصال بميتاتريدر: %s" % mt5.last_error())
+            err = mt5.last_error()
+            raise RuntimeError(f"فشل الاتصال بميتاتريدر: {err}")
         info = mt5.account_info()
         if info is None:
             raise RuntimeError("مفيش حساب مسجل دخول في الترمينال")
