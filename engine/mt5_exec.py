@@ -29,6 +29,11 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+try:  # كوسول ويندوز cp1252 مش بيعرف يطبع العربي — نضمن إن رسالة الخطأ تطلع JSON سليم
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 try:
     import MetaTrader5 as mt5
 except ImportError:  # لينكس / ماك
@@ -83,17 +88,14 @@ class MT5Executor:
     def connect(self) -> dict:
         if self._connected:
             return self.account()
-        creds = load_creds()
         try:
             mt5.shutdown()          # اقفل أي اتصال سابق قبل ما نحاول تاني
         except Exception:
             pass
-        ok = mt5.initialize(
-            login=int(creds.get("login") or 0),
-            password=creds.get("password") or "",
-            server=creds.get("server") or "",
-            path=self.path,
-        )
+        # الترمينال بيتفتح من برّه بأمر /login /password /server (workflow step).
+        # هنا بنوصّل عليه بس — مفيش بيانات دخول في النداء ده، عشان initialize
+        # متحاولش تفتح ترمينال تاني وتعمل IPC timeout.
+        ok = mt5.initialize(path=self.path)
         if not ok:
             err = mt5.last_error()
             raise RuntimeError(f"فشل الاتصال بميتاتريدر: {err}")
