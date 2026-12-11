@@ -62,7 +62,18 @@ NO_ENTRY_UNTIL = (4, 0)      # UTC — 06:00 القاهرة: أول وقت مس�
 SESSION_CLOSE = (20, 30)     # UTC — 22:30 القاهرة: مفيش دخول بعده وبنقفل المفتوح
 BREAKOUT_MAX_AGE_MIN = 45
 BLOCKED_METAL_MARKS = ("XAU", "XAG", "XPT", "XPD", "GOLD", "SILVER", "PLATINUM", "PALLADIUM")
-MODE = "paper"
+MODE = os.environ.get("BOT_MODE", "paper").strip().lower()
+
+# التنفيذ الحقيقي اختياري: لو BOT_MODE=live بنبعت أوامر للوسيط بدل الدفتر الورقي.
+# أي مشكلة في الوسيط = وقف، مش رجوع صامت للورقي.
+BROKER = None
+if MODE == "live":
+    try:
+        from mt5_exec import MT5Executor  # نفس الفولدر
+        BROKER = MT5Executor()
+        BROKER.connect()
+    except Exception as _exc:
+        raise SystemExit("BOT_MODE=live بس الوسيط مش جاهز: %s" % _exc)
 
 
 # ---------------------------------------------------------------- helpers ---
@@ -208,6 +219,9 @@ def tick() -> dict:
         state["day_start_balance"] = round(state["balance"], 2)
         state["trades_today"] = 0
 
+    if BROKER is not None:
+        state["balance"] = float(BROKER.account()["balance"])
+
     minute_of_day = now.hour * 60 + now.minute
     halt = (BASE / "halt.txt").exists()
     in_session = (NO_ENTRY_UNTIL[0] * 60 + NO_ENTRY_UNTIL[1]) <= minute_of_day < (SESSION_CLOSE[0] * 60 + SESSION_CLOSE[1])
@@ -266,6 +280,19 @@ def tick() -> dict:
         if reason:
             close_price = trade["sl"] if reason == "stop" else price
             net = round(pnl_usd(symbol, direction, trade["volume"], trade["open_price"], close_price), 2)
+            if BROKER is not None and trade.get("ticket"):
+                done = BROKER.close_position(int(trade["ticket"]))
+                if done.get("ok"):
+                    close_price = done["price"]
+                    net = float(done.get("profit") or net)
+                else:
+                    _still = [p for p in BROKER.positions() if p["ticket"] == int(trade["ticket"])]
+                    if _still:
+                        still_open.append(trade)
+                        notes.append("%s: مقدرتش أقفل %s عند الوسيط — هعيد المحاولة"
+                                     % (symbol, trade["ticket"]))
+                        continue
+                    net = float(BROKER.deal_profit(int(trade["ticket"])) or net)
             state["balance"] = round(state["balance"] + net, 2)
             row = dict(trade)
             risk = trade.get("risk_usd") or (state["balance"] * RISK_PCT / 100.0)
@@ -352,6 +379,19 @@ def tick() -> dict:
                 "prev_high": prev_high,
                 "prev_low": prev_low,
             }
+            if BROKER is not None:
+                _pips = int(round(stop_dist / (10.0 ** -(PAIRS[symbol]["digits"] - 1))))
+                fill = BROKER.place_market(symbol, trade["direction"], lots, _pips)
+                if not fill.get("ok"):
+                    notes.append("%s: الوسيط رفض الأمر — %s" % (symbol, fill.get("error")))
+                    continue
+                trade["open_price"] = fill["price"]
+                trade["sl"] = fill["sl"]
+                trade["ticket"] = fill["position"]
+                trade["deal"] = fill["deal"]
+                trade["broker_symbol"] = fill["symbol"]
+                entry = fill["price"]
+
             state["next_id"] += 1
             state["trades_today"] += 1
             state["open"].append(trade)
