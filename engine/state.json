@@ -1,27 +1,13 @@
 {
  "mode": "paper",
  "start_balance": 10000.0,
- "balance": 10000.0,
+ "balance": 10028.9,
  "day": "2026-12-11",
  "day_start_balance": 10000.0,
  "trades_today": 1,
  "next_id": 1002,
- "open": [
-  {
-   "id": 1001,
-   "symbol": "GBPUSD",
-   "direction": "sell",
-   "volume": 0.1,
-   "open_time": "2026-12-11T07:46:15Z",
-   "open_price": 1.29463,
-   "sl": 1.30463,
-   "tp": 1.28463,
-   "risk_usd": 100.0,
-   "rule": "manual_test",
-   "test": true
-  }
- ],
+ "open": [],
  "last_check": "2026-12-11T13:04:15Z",
- "last_note": "",
- "equity": 9984.3
+ "last_note": "الصفقة التجريبية اتقفلت يدوي 22:30 بسبب توقف التشغيل",
+ "equity": 10028.9
 }

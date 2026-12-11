@@ -1,0 +1,1 @@
+{"id": 1001, "symbol": "GBPUSD", "direction": "sell", "volume": 0.1, "open_time": "2026-12-11T07:46:15Z", "open_price": 1.29463, "sl": 1.30463, "tp": 1.28463, "risk_usd": 100.0, "rule": "manual_test", "test": true, "close_time": "2026-12-11T20:30:00Z", "close_price": 1.29174, "net": 28.9, "r": 0.289, "close_reason": "manual_close_outage"}
