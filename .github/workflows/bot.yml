@@ -55,22 +55,38 @@ jobs:
       - name: cache MT5 installer
         uses: actions/cache@v4
         with:
-          path: C:\mt5\mt5setup.exe
-          key: mt5setup-v1
+          path: C:\mt5\fusionmarkets5setup.exe
+          key: fusion-mt5setup-v1
 
-      - name: install MT5 terminal
+      - name: install MT5 terminal (Fusion Markets installer)
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           New-Item -ItemType Directory -Force C:\mt5 | Out-Null
-          if (-not (Test-Path C:\mt5\mt5setup.exe)) {
-            Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" -OutFile C:\mt5\mt5setup.exe -UseBasicParsing
+          if (-not (Test-Path C:\mt5\fusionmarkets5setup.exe)) {
+            Invoke-WebRequest -Uri "https://download.terminal.free/cdn/web/fusion.markets.pty/mt5/fusionmarkets5setup.exe" -OutFile C:\mt5\fusionmarkets5setup.exe -UseBasicParsing
           }
-          Start-Process -FilePath C:\mt5\mt5setup.exe -ArgumentList "/auto" -Wait
-          $exe = "C:\Program Files\MetaTrader 5\terminal64.exe"
-          if (-not (Test-Path $exe)) { throw "MT5 terminal not found after silent install" }
-          "MT5_TERMINAL_PATH=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "TICK_INSTALLER=bytes=" + (Get-Item C:\mt5\fusionmarkets5setup.exe).Length
+          Start-Process -FilePath C:\mt5\fusionmarkets5setup.exe -ArgumentList "/auto" -Wait
+          Start-Sleep -Seconds 5
+          # المثبّت بيفتح الترمينال بنفسه في الآخر — نقفله عشان الـpreflight يبدأ من نظيف
+          Get-Process terminal64 -ErrorAction SilentlyContinue | ForEach-Object {
+            "TICK_KILL=pid=$($_.Id)"
+            Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+          }
+          $cand = @(Get-ChildItem "C:\Program Files" -Recurse -Filter terminal64.exe -ErrorAction SilentlyContinue)
+          if ($cand.Count -eq 0) { $cand = @(Get-ChildItem $env:LOCALAPPDATA -Recurse -Filter terminal64.exe -ErrorAction SilentlyContinue) }
+          if ($cand.Count -eq 0) { throw "install: terminal64.exe not found after the Fusion installer" }
+          $fusion = @($cand | Where-Object { $_.FullName -match "Fusion" })
+          if ($fusion.Count -gt 0) { $exe = $fusion[0].FullName } else { $exe = $cand[0].FullName }
+          $build = (Get-Item $exe).VersionInfo.FileVersion
           "TICK_INSTALL=ok path=$exe"
+          "TICK_TERMBUILD=$build"
+          "MT5_TERMINAL_PATH=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $b = 0
+          if ($build -match "(\d+)\.(\d+)\.(\d+)\.(\d+)") { $b = [int]$Matches[4] }
+          "TICK_TERMBUILDNUM=$b"
+          if ($b -gt 6231) { throw "install: terminal build $b is newer than the newest MetaTrader5 package (6231) — IPC will time out, stopping here" }
 
       - name: pip
         shell: pwsh
@@ -183,7 +199,9 @@ jobs:
           "TICK_DATAROOT=$root exists=$(Test-Path $root)"
           $logs = @()
           if (Test-Path $root) {
-            $logs = @(Get-ChildItem $root -Recurse -Filter *.log -ErrorAction SilentlyContinue | Sort-Object LastWriteTime)
+            $logs = @(Get-ChildItem $root -Recurse -Filter *.log -ErrorAction SilentlyContinue |
+              Where-Object { $_.BaseName -match "^\d{8}$" } |
+              Sort-Object Name)
           }
           "TICK_LOGFILES=$($logs.Count)"
           if ($logs.Count -gt 0) {
