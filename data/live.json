@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-11T07:49:14Z",
+ "generated_at": "2026-12-11T08:04:15Z",
  "mode": "paper",
  "session_status": "inside_session",
  "account": {
@@ -7,7 +7,7 @@
   "currency": "USD",
   "starting_balance": 10000.0,
   "balance": 10000.0,
-  "equity": 9995.3,
+  "equity": 10002.3,
   "open_positions": 1
  },
  "open": [
@@ -19,7 +19,7 @@
    "open_time": "2026-12-11T07:46:15Z",
    "open_price": 1.29463,
    "sl": 1.30463,
-   "price": 1.2951,
+   "price": 1.2944,
    "test": true,
    "tp": 1.28463
   }
