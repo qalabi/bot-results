@@ -2,12 +2,12 @@
  "mode": "paper",
  "start_balance": 10000.0,
  "balance": 10000.0,
- "day": "2026-12-10",
+ "day": "2026-12-11",
  "day_start_balance": 10000.0,
  "trades_today": 0,
  "next_id": 1001,
  "open": [],
- "last_check": "2026-12-10T21:09:08Z",
+ "last_check": "2026-12-11T04:04:17Z",
  "last_note": "",
  "equity": 10000.0
 }
