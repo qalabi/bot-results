@@ -26,13 +26,15 @@ concurrency:
 jobs:
   tick:
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
 
     env:
       BOT_MODE: live
       BOT_RULE: breakout
       LIVE_OUT: data/live.json
       PYTHONUNBUFFERED: "1"
+      PYTHONIOENCODING: "utf-8"
+      PYTHONUTF8: "1"
 
     steps:
       - uses: actions/checkout@v4
@@ -84,6 +86,8 @@ jobs:
           MT5_SERVER: ${{ secrets.MT5_SERVER }}
         run: |
           $ErrorActionPreference = "Stop"
+          $exe = $env:MT5_TERMINAL_PATH
+          if (-not (Test-Path $exe)) { throw "preflight: terminal64.exe not found at $exe" }
           Get-Process terminal64 -ErrorAction SilentlyContinue | ForEach-Object {
             "TICK_KILL=pid=$($_.Id)"
             Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
@@ -91,15 +95,41 @@ jobs:
           Start-Sleep -Seconds 2
           if (Get-Process terminal64 -ErrorAction SilentlyContinue) { throw "preflight: a terminal64 process is still running after the kill" }
           "TICK_KILL=clean"
+          "TICK_TERMBUILD=" + (Get-Item $exe).VersionInfo.FileVersion
+          $pkg = (python -c "import MetaTrader5; print(MetaTrader5.__version__)" | Out-String).Trim()
+          "TICK_PKGBUILD=$pkg"
+
+          # الترمينال بيتفتح هنا مرة واحدة وبمعاه بيانات الدخول، والباسورد مبيتطبعش في اللوج.
+          $argLine = "/login:$($env:MT5_LOGIN) /password:`"$($env:MT5_PASSWORD)`" /server:$($env:MT5_SERVER)"
+          Start-Process -FilePath $exe -ArgumentList $argLine
+          "TICK_LAUNCH=started"
+
+          # استنى لحد ما فولدر الداتا واللوج يظهر (حد أقصى 180 ثانية)
+          $root = Join-Path $env:APPDATA "MetaQuotes\Terminal"
+          $deadline = (Get-Date).AddSeconds(180)
+          $dataDir = $null
+          while ((Get-Date) -lt $deadline) {
+            if (Test-Path $root) {
+              $c = Get-ChildItem $root -Directory -ErrorAction SilentlyContinue | Where-Object { Test-Path (Join-Path $_.FullName "logs") }
+              if ($c) { $dataDir = ($c | Select-Object -First 1).FullName; break }
+            }
+            Start-Sleep -Seconds 5
+          }
+          if (-not $dataDir) { throw "preflight: MT5 data dir (MetaQuotes\Terminal\*\logs) never appeared within 180s" }
+          "TICK_DATADIR=$dataDir"
+
+          # initialize بس، من غير بيانات دخول: الترمينال شغال ومفروض يكون دخل الحساب
           $json = $null
-          for ($i = 1; $i -le 6; $i++) {
+          for ($i = 1; $i -le 4; $i++) {
+            $t = Get-Process terminal64 -ErrorAction SilentlyContinue
+            if ($t) { "TICK_WINDOW=$($t.MainWindowTitle)" } else { "TICK_WINDOW=none" }
             $out = (python engine/mt5_exec.py --selftest 2>&1 | Out-String)
             Write-Output "TICK_ATTEMPT=$i"
             Write-Output $out
             $line = ($out -split "`n" | Where-Object { $_ -match '^\s*\{' } | Select-Object -Last 1)
             if ($line) { try { $json = $line | ConvertFrom-Json } catch { $json = $null } }
             if ($json -and $json.ok -eq $true) { break }
-            if ($i -lt 6) { Start-Sleep -Seconds 30 }
+            if ($i -lt 4) { Start-Sleep -Seconds 20 }
           }
           if (-not ($json -and $json.ok -eq $true)) { throw "preflight: could not connect or log in" }
           if ($json.result.demo -ne $true) { throw "preflight: account is not demo, refusing to trade" }
@@ -145,19 +175,23 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          $dirs = @((Join-Path $env:APPDATA "MetaTrader 5\logs"), "C:\Program Files\MetaTrader 5\logs")
-          $found = $false
-          foreach ($d in $dirs) {
-            "TICK_LOGDIR=$d exists=$(Test-Path $d)"
-            if (Test-Path $d) {
-              Get-ChildItem $d -Filter *.log -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1 | ForEach-Object {
-                $found = $true
-                "TICK_LOG=$($_.FullName)"
-                Get-Content $_.FullName -Tail 50
-              }
-            }
+          $exe = $env:MT5_TERMINAL_PATH
+          if (Test-Path $exe) { "TICK_TERMBUILD=" + (Get-Item $exe).VersionInfo.FileVersion } else { "TICK_TERMBUILD=missing" }
+          $pkg = (python -c "import MetaTrader5; print(MetaTrader5.__version__)" 2>&1 | Out-String).Trim()
+          "TICK_PKGBUILD=$pkg"
+          $root = Join-Path $env:APPDATA "MetaQuotes\Terminal"
+          "TICK_DATAROOT=$root exists=$(Test-Path $root)"
+          $logs = @()
+          if (Test-Path $root) {
+            $logs = @(Get-ChildItem $root -Recurse -Filter *.log -ErrorAction SilentlyContinue | Sort-Object LastWriteTime)
           }
-          if (-not $found) { "TICK_LOG=none" }
+          "TICK_LOGFILES=$($logs.Count)"
+          if ($logs.Count -gt 0) {
+            $last = $logs | Select-Object -Last 1
+            "TICK_LOG=$($last.FullName)"
+            "---- last 40 lines ----"
+            Get-Content $last.FullName -Tail 40
+          } else { "TICK_LOG=none" }
           $t = Get-Process terminal64 -ErrorAction SilentlyContinue
           if ($t) { "TICK_WINDOW=$($t.MainWindowTitle)" } else { "TICK_WINDOW=none" }
           "---- processes ----"
