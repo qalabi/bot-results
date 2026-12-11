@@ -68,11 +68,15 @@ def pip_size(info) -> float:
     return point * 10.0 if int(info.digits) in (3, 5) else point
 
 
+DEFAULT_TERMINAL = r"C:\Program Files\MetaTrader 5\terminal64.exe"
+
+
 class MT5Executor:
     def __init__(self, path: str | None = None):
         if mt5 is None:
             raise RuntimeError("مكتبة MetaTrader5 مش موجودة (ويندوز بس)")
-        self.path = path or os.environ.get("MT5_TERMINAL_PATH") or None
+        self.path = (path or os.environ.get("MT5_TERMINAL_PATH")
+                     or (DEFAULT_TERMINAL if os.name == "nt" and os.path.exists(DEFAULT_TERMINAL) else None))
         self._connected = False
 
     # -- connection --------------------------------------------------------
@@ -80,6 +84,10 @@ class MT5Executor:
         if self._connected:
             return self.account()
         creds = load_creds()
+        try:
+            mt5.shutdown()          # اقفل أي اتصال سابق قبل ما نحاول تاني
+        except Exception:
+            pass
         kwargs = {"portable": True} if self.path else {}
         ok = mt5.initialize(
             login=int(creds.get("login") or 0),
