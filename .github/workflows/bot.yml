@@ -1,8 +1,15 @@
 name: bot
 
-# بوت التداول — نسخة سحابية تشتغل من غير كمبيوتر.
-# كل 15 دقيقة: يقرأ أسعار حقيقية، يدير الصفقات، ويكتب live.json
-# اللي صفحة النتايج بتقراه، ويحفظ حالته في الريبو نفسه.
+# بوت التداول — نسخة ويندوز على GitHub Actions، بتنفذ على حساب الديمو 616840.
+# REPLACES the current .github/workflows/bot.yml. Do not keep both files:
+# two workflows on the same cron would tick the same state and fight over the commit.
+#
+# Secrets required (Settings > Secrets and variables > Actions):
+#   MT5_LOGIN    616840
+#   MT5_PASSWORD the demo password (vault entry: "Fusion Markets MT5 demo 616840")
+#   MT5_SERVER   FusionMarkets-Demo
+#
+# Every run is a fresh VM: it installs MT5, logs in, ticks once, writes the ledger, exits.
 
 on:
   schedule:
@@ -18,34 +25,108 @@ concurrency:
 
 jobs:
   tick:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: windows-latest
+    timeout-minutes: 12
+
+    env:
+      BOT_MODE: live
+      BOT_RULE: breakout
+      LIVE_OUT: data/live.json
+      PYTHONUNBUFFERED: "1"
+
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: sync
-        run: git pull --rebase --autostash
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: tick
-        env:
-          BOT_RULE: breakout
-          LIVE_OUT: data/live.json
-        run: python engine/engine.py
-
-      - name: save state
+        shell: pwsh
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          touch engine/trades.jsonl
+          git pull --rebase --autostash
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: cache MT5 installer
+        uses: actions/cache@v4
+        with:
+          path: C:\mt5\mt5setup.exe
+          key: mt5setup-v1
+
+      - name: install MT5 terminal
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force C:\mt5 | Out-Null
+          if (-not (Test-Path C:\mt5\mt5setup.exe)) {
+            Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" -OutFile C:\mt5\mt5setup.exe -UseBasicParsing
+          }
+          Start-Process -FilePath C:\mt5\mt5setup.exe -ArgumentList "/auto" -Wait
+          $exe = "C:\Program Files\MetaTrader 5\terminal64.exe"
+          if (-not (Test-Path $exe)) { throw "MT5 terminal not found after silent install" }
+          "MT5_TERMINAL_PATH=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "TICK_INSTALL=ok path=$exe"
+
+      - name: pip
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --no-input MetaTrader5
+          python -c "import MetaTrader5, sys; print('TICK_PIP=ok version=' + MetaTrader5.__version__)"
+
+      - name: preflight (demo guard)
+        shell: pwsh
+        env:
+          MT5_LOGIN: ${{ secrets.MT5_LOGIN }}
+          MT5_PASSWORD: ${{ secrets.MT5_PASSWORD }}
+          MT5_SERVER: ${{ secrets.MT5_SERVER }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $out = ""
+          for ($i = 1; $i -le 4; $i++) {
+            $out = (python engine/mt5_exec.py --selftest 2>&1 | Out-String)
+            Write-Output $out
+            if ($out -match '"ok": true') { break }
+            if ($i -lt 4) { Start-Sleep -Seconds 15 }
+          }
+          if ($out -notmatch '"ok": true') { throw "preflight: could not connect or log in" }
+          if ($out -notmatch '"demo": true') { throw "preflight: account is not demo, refusing to trade" }
+          if ($out -notmatch ('"login": ' + $env:MT5_LOGIN)) { throw "preflight: logged into an unexpected account" }
+          "TICK_PREFLIGHT=demo login=$env:MT5_LOGIN server=$env:MT5_SERVER"
+
+      - name: tick
+        shell: pwsh
+        env:
+          MT5_LOGIN: ${{ secrets.MT5_LOGIN }}
+          MT5_PASSWORD: ${{ secrets.MT5_PASSWORD }}
+          MT5_SERVER: ${{ secrets.MT5_SERVER }}
+        run: |
+          python engine/engine.py
+          if ($LASTEXITCODE -ne 0) { throw "engine exited $LASTEXITCODE" }
+
+      - name: verify ledger
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (-not (Test-Path data/live.json)) { throw "data/live.json was not written" }
+          $d = Get-Content data/live.json -Raw | ConvertFrom-Json
+          "TICK_RESULT=ok mode=$($d.mode) session=$($d.session_status) open=$($d.account.open_positions) balance=$($d.account.balance) equity=$($d.account.equity) at=$($d.generated_at)"
+          if ($d.mode -ne "live") { throw "live.json says mode=$($d.mode), expected live" }
+          if (Test-Path engine/trades.jsonl) { "TICK_TRADES_LINES=" + ((Get-Content engine/trades.jsonl | Measure-Object -Line).Lines) }
+
+      - name: save state
+        shell: pwsh
+        run: |
+          if (-not (Test-Path engine/trades.jsonl)) { New-Item -ItemType File -Force engine/trades.jsonl | Out-Null }
           git add data/live.json engine/state.json engine/trades.jsonl
-          if git diff --cached --quiet; then
-            echo "no change this tick"
-          else
-            git commit -m "tick: $(date -u +%FT%TZ)"
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            "TICK_COMMIT=none"
+          } else {
+            git commit -m "tick: $(Get-Date -Format o)"
             git pull --rebase --autostash
             git push
-          fi
+            "TICK_COMMIT=" + (git rev-parse --short HEAD)
+          }
