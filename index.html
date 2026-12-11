@@ -273,7 +273,7 @@ footer p{margin:0 0 6px}
       trades: "صفقة", winrate: "نسبة الكسب", net: "الصافي", dd: "أقصى تراجع",
       goldCurve: "الذهب: النتيجة التراكمية بالدولار (0.01 لوت)",
       fxCurve: "الأزواج العشرة: النتيجة التراكمية بالدولار (0.01 لوت)",
-      liveNote: "دي مش أرقام الاختبار اللي فوق. دي صفقات البوت الورقي: بيسجّلها بأسعار السوق الحقيقية من غير أي أمر بيوصل لبروكر. القسم بيتحدّث من ملف بيانات البوت كل 15 دقيقة. لو الملف فاضي أو لسه ما اتنشرش، مش هتلاقي أرقام، ومش هتلاقي أصفار مكانها.",
+      liveNote: "دي مش أرقام الاختبار اللي فوق. دي صفقات البوت الورقي: بيسجّلها بأسعار السوق الحقيقية من غير أي أمر بيوصل لبروكر. القسم بيتحدّث من ملف بيانات البوت كل 15 دقيقة. لو الملف فاضي أو لسه ما اتنشرش، مش هتلاقي أرقام، ومش هتلاقي أصفار مكانها. مفيش دفتر ديمو لحد دلوقتي: لو أول tick على حساب ديمو عند الوسيط نجح، دفتر الديمو هو اللي بيتقاس، والدفتر الورقي بيتقاعد، والعدّاد يبدأ من صفر عليه (التفاصيل في FORWARD_TEST.md في الريبو).",
       noTradesT: "الدفتر الورقي لسه ما دخلش ولا صفقة",
       noTradesP: "البوت جاهز ومستني أول صفقة تتقفل. أول ما تتقفل صفقة، بتظهر هنا لوحدها: الزوج، الاتجاه، وقت الدخول والخروج، والنتيجة بالدولار، ومعاها منحنى الرصيد.",
       noDataT: "لسه مفيش بيانات منشورة",
@@ -296,7 +296,7 @@ footer p{margin:0 0 6px}
       trades: "trades", winrate: "Win rate", net: "Net", dd: "Max drawdown",
       goldCurve: "Gold: cumulative result in USD (0.01 lot)",
       fxCurve: "Ten pairs: cumulative result in USD (0.01 lot)",
-      liveNote: "These are not the backtest numbers above. These are the paper bot's own trades, recorded at real market prices with no order ever reaching a broker. The section is driven by a data file the bot writes every 15 minutes. If the file is empty or not published yet, you get no numbers, and no zeros standing in for them.",
+      liveNote: "These are not the backtest numbers above. These are the paper bot's own trades, recorded at real market prices with no order ever reaching a broker. The section is driven by a data file the bot writes every 15 minutes. If the file is empty or not published yet, you get no numbers, and no zeros standing in for them. There is no demo ledger yet: if a first tick on a broker demo account ever succeeds, the demo ledger becomes the one that counts, the paper ledger retires, and the counter starts from zero on it (see FORWARD_TEST.md in the repo).",
       noTradesT: "The paper ledger has not traded yet",
       noTradesP: "The bot is ready and waiting for the first closed trade. As soon as one closes it appears here on its own: pair, direction, entry and exit time, result in USD, plus the balance curve.",
       noDataT: "No data published yet",
@@ -405,14 +405,14 @@ footer p{margin:0 0 6px}
       "<b>USDJPY لوحده جاب أغلب النتيجة:</b> +22.3R من +31.4R. ده تركيز في زوج واحد، مش اتساق.",
       "<b>t = 1.9، أقل من 2.</b> يعني الباكتست لوحده مش دليل إحصائي كافي، ومش هنقول عليه ناجح.",
       "<b>مفيش سبريد ولا عمولة ولا سواب</b> في البيانات، والأرقام دي بـ1% مخاطرة للصفقة وحد خسارة يومي 2%.",
-      "<b>الشريط اللي بيحكم:</b> 300 صفقة مقفولة، متوسط ≥ +0.02R، t ≥ 2، أقصى هبوط ≤ 15R — الأربعة مع بعض، وإلا يبقى فشل. الحكم بيتطبع من verdict.py على سجل القياس الأمامي، مش على الباكتست."
+      "<b>الشريط اللي بيحكم:</b> 300 صفقة مقفولة، متوسط ≥ +0.02R، t ≥ 2، أقصى هبوط ≤ 15R — الأربعة مع بعض، وإلا يبقى فشل. الحكم بيتطبع من verdict.py على الدفتر المعتمد، مش على الباكتست، وبيستبعد أي صفقة معلّمة إنها تجريبية."
     ] : [
       "<b>Slices:</b> train +0.035R, validate +0.022R, held-out +0.022R (279 trades, +6.0R, 47.7% win, 5.2R max drawdown). All three positive, which is weaker than claiming the rule is safe.",
       "<b>The rule does not generalise:</b> the same rule on ten pairs returns +0.003R, which is zero. The three pairs are what produced the number.",
       "<b>USDJPY carried most of it:</b> +22.3R of the +31.4R. That is concentration in one pair, not consistency.",
       "<b>t = 1.9, below 2.</b> The backtest on its own is not enough statistical evidence, and it is not called a success.",
       "<b>No spread, commission or swap</b> in the data, and these numbers use 1% risk per trade with a 2% daily loss cap.",
-      "<b>The bar that decides:</b> 300 closed trades, mean at least +0.02R, t at least 2, max drawdown at most 15R, all four together or it fails. verdict.py prints that verdict from the forward-test log, not from the backtest."
+      "<b>The bar that decides:</b> 300 closed trades, mean at least +0.02R, t at least 2, max drawdown at most 15R, all four together or it fails. verdict.py prints that verdict from the ledger that counts, not from the backtest, and it skips any trade marked as a test trade."
     ];
     document.getElementById("btNotes").innerHTML = N.map(function(x){return "<li>"+x+"</li>";}).join("");
   }
