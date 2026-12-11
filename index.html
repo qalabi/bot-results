@@ -183,10 +183,10 @@ footer p{margin:0 0 6px}
     </div>
     <div class="vs">≠</div>
     <div class="sc live">
-      <div class="tag" data-ar="ديمو مباشر" data-en="Live demo"></div>
-      <h3 data-ar="حساب تجريبي، صفقات حقيقية على السوق" data-en="Demo account, real market fills"></h3>
-      <p data-ar="حساب تجريبي عند بروكر، بيتداول بأوامر فعلية بأسعار السوق الحقيقية، بفلوس وهمية. القسم ده بيتحدّث لوحده كل ما صفقة تتقفل."
-         data-en="A broker demo account: real orders, real market prices, virtual money. This section updates itself every time a trade closes."></p>
+      <div class="tag" data-ar="ورقي مباشر" data-en="Live paper"></div>
+      <h3 data-ar="دفتر ورقي بأسعار السوق الحقيقية" data-en="A paper ledger at real market prices"></h3>
+      <p data-ar="مفيش حساب عند بروكر ومفيش أي أمر بيوصل لوسيط. البوت بيسجّل كل صفقة كأنه نفّذها بأسعار السوق الحقيقية، والفلوس وهمية. القسم ده بيتحدّث كل 15 دقيقة وكل ما صفقة تتقفل."
+         data-en="There is no broker account and no order ever reaches a broker. The bot records each trade as if it had filled it at real market prices, with virtual money. This section refreshes every 15 minutes and whenever a trade closes."></p>
     </div>
   </div>
 
@@ -194,13 +194,29 @@ footer p{margin:0 0 6px}
     <div class="sec-head">
       <h2 data-ar="البوت بينفّذ إيه" data-en="What the bot executes"></h2>
     </div>
-    <p class="sec-note" data-ar="البوت مالوش قواعد قرار. بيدخل بس لما إشارة بتوصل من قناة تلجرام. اللي تحت ده إدارة صفقة وحماية رأس المال، مش استراتيجية." data-en="The bot has no decision rules. It only enters when a signal arrives from a Telegram channel. What follows is trade management and capital protection, not a strategy."></p>
+    <p class="sec-note" data-ar="البوت عنده قاعدة قرار واحدة واضحة، ومش بياخد إشارات من حد: بيدخل لما السعر يقفل فوق هاي اليوم اللي فات أو تحت اللو، والكسرة تكون لسه جديدة (أقل من 45 دقيقة)." data-en="The bot has one explicit decision rule and takes signals from nobody: it enters when price closes above yesterday's high or below yesterday's low, and only while that break is still fresh (under 45 minutes)."></p>
     <div class="rules">
       <div class="rule">
-        <b data-ar="11 سوق" data-en="11 markets"></b>
-        <span data-ar="البوت يقدر يحط أوامر على 10 أزواج عملات + الذهب، بس القاعدة اللي اتختبرت هي الذهب لوحده."
-              data-en="The bot can place orders on 10 currency pairs plus gold, but the only rule that was tested is gold on its own."></span>
+        <b data-ar="3 أزواج بس" data-en="Three pairs only"></b>
+        <span data-ar="EURUSD و GBPUSD و USDJPY. الذهب والمعادن مرفوضة بالكود، مش بالاتفاق."
+              data-en="EURUSD, GBPUSD and USDJPY. Gold and metals are refused in code, not by agreement."></span>
       </div>
+      <div class="rule">
+        <b data-ar="وقف 100 نقطة" data-en="100-pip stop"></b>
+        <span data-ar="وقف ثابت لكل صفقة، ومفيش هدف. الصفقة بتتقفل بالوقف أو بإغلاق النافذة."
+              data-en="A fixed stop on every trade, no take profit. A trade ends on its stop or at the window close."></span>
+      </div>
+      <div class="rule">
+        <b data-ar="نافذة 06:00–22:30 القاهرة" data-en="Window 06:00-22:30 Cairo"></b>
+        <span data-ar="مفيش دخول خارجها، وأي صفقة لسه مفتوحة الساعة 22:30 بتتقفل عندها."
+              data-en="No entries outside it, and anything still open at 22:30 is closed then."></span>
+      </div>
+      <div class="rule">
+        <b data-ar="ورقي فقط" data-en="Paper only"></b>
+        <span data-ar="مفيش أي أمر بيوصل لبروكر. الحساب الحقيقي متلمسش، ومش هيتمس من غير كلمة صريحة لكل صفقة."
+              data-en="No order ever reaches a broker. The real account is untouched and stays untouched without an explicit word for each trade."></span>
+      </div>
+    </div>
       <div class="rule">
         <b data-ar="ستوب 2500 نقطة" data-en="2,500-point stop"></b>
         <span data-ar="وقف خسارة ثابت لكل صفقة. مفيش هدف (Take Profit)، الصفقة بتتقفل بالستوب أو بإغلاق الجلسة."
@@ -226,33 +242,12 @@ footer p{margin:0 0 6px}
     </div>
     <div class="sc bt" style="margin:0 0 20px">
       <div class="tag" data-ar="تنبيه — اقرأ قبل الأرقام" data-en="Notice: read before the numbers"></div>
-      <p data-ar="الاختبار اللي تحت مش سجل البوت. اللي اتختبر هنا قاعدة ميكانيكية منفصلة — كسر أعلى أو أدنى سعر لليوم السابق — على الذهب لوحده. البوت نفسه مالوش قواعد خاصة بيه: بينفّذ إشارات بتتنشر في قناة تليجرام، ومفيش ليه أداء متختبر. الأرقام دي بتاعة القاعدة، مش بتاعة البوت."
-         data-en="The test below is not the bot's record. What was tested here is a separate mechanical rule (a break of the previous day's high or low), on gold only. The bot has no rules of its own: it executes signals posted in a Telegram channel, and it has no tested performance. These numbers belong to the rule, not to the bot."></p>
+      <p data-ar="الأرقام اللي تحت من إعادة تشغيل القاعدة الحالية على سنتين من أسعار تاريخية: تلات أزواج، وقف 100 نقطة، نافذة 06:00–22:30 القاهرة. مفيش سبريد ولا عمولة ولا سواب في البيانات، فالأرقام دي أحسن من الواقع شوية."
+         data-en="The numbers below come from replaying the current rule over two years of historical prices: three pairs, a 100-pip stop, and the 06:00-22:30 Cairo window. The data carries no spread, commission or swap, so these numbers are a little better than reality."></p>
     </div>
     <p class="sec-note" id="btNote"></p>
 
     <div class="kpis" id="btKpis"></div>
-
-    <div class="chart" id="btChart"></div>
-
-    <h3 style="font-size:17px;margin:26px 0 10px" data-ar="الأزواج العشرة لوحدها (بالدولار لكل 0.01 لوت)" data-en="The ten currency pairs, on their own (USD per 0.01 lot)"></h3>
-    <div class="tw">
-      <table id="pairTable">
-        <thead>
-          <tr>
-            <th data-ar="الزوج" data-en="Pair"></th>
-            <th data-ar="صفقات" data-en="Trades"></th>
-            <th data-ar="نسبة الكسب" data-en="Win rate"></th>
-            <th data-ar="الصافي" data-en="Net"></th>
-            <th data-ar="أقصى تراجع" data-en="Max drawdown"></th>
-            <th data-ar="الستوب كنسبة من السعر" data-en="Stop as % of price"></th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-
-    <div class="chart" id="fxChart"></div>
 
     <ul class="notes" id="btNotes"></ul>
   </section>
@@ -268,6 +263,8 @@ footer p{margin:0 0 6px}
     <div id="openBox"></div>
 
     <div id="liveBody"></div>
+
+    <div class="chart" id="liveChart"></div>
   </section>
 
   <footer>
@@ -411,50 +408,31 @@ footer p{margin:0 0 6px}
 
   /* ---------------- backtest ---------------- */
   function renderBacktest(){
-    var g = BT.gold;
-    document.getElementById("btNote").textContent = lang === "ar"
-      ? g.trades + " صفقة على الذهب و" + BT.fx_total.trades + " صفقة على الأزواج العشرة، كلها بـ0.01 لوت للصفقة، على أسعار 5 دقايق. الفترة: الأزواج " + dlong(BT.window.fx[0]) + " → " + dlong(BT.window.fx[1]) + "، والذهب " + dlong(BT.window.gold[0]) + " → " + dlong(BT.window.gold[1]) + "."
-      : g.trades + " gold trades and " + BT.fx_total.trades + " trades across the ten pairs, 0.01 lot each, on 5-minute prices. Window: pairs " + dlong(BT.window.fx[0]) + " → " + dlong(BT.window.fx[1]) + ", gold " + dlong(BT.window.gold[0]) + " → " + dlong(BT.window.gold[1]) + ".";
-    document.getElementById("btStamp").textContent = dlong(BT.generated);
+    var ar = (lang === "ar");
+    document.getElementById("btNote").textContent = ar
+      ? "1,108 صفقة على سنتين من أسعار تاريخية، على التلات أزواج بس، بوقف 100 نقطة ونافذة 06:00–22:30 القاهرة. مفيش سبريد ولا عمولة في البيانات، والنتيجة على الباكتست لوحده مش كفاية للحكم — عشان كده فيه قياس أمامي."
+      : "1,108 trades over two years of historical prices, on the three pairs only, with a 100-pip stop and the 06:00-22:30 Cairo window. The data carries no spread and no commission, and the backtest alone is not enough to judge the rule, which is why there is a forward test.";
+    document.getElementById("btStamp").textContent = ar ? "10 ديسمبر 2026" : "10 Dec 2026";
     document.getElementById("btKpis").innerHTML = [
-      kpi(t("goldTrades"), fmt(g.trades,0), "gold"),
-      kpi(t("goldWinrate"), fmt(g.wr,1) + "%", ""),
-      kpi(t("goldNet"), money(g.net) + " $", "gold"),
-      kpi(t("goldDd"), money(g.dd) + " $", "")
+      kpi(ar ? "صفقات" : "Trades", "1,108", ""),
+      kpi(ar ? "متوسط R للصفقة" : "Mean R per trade", "+0.028", ""),
+      kpi(ar ? "المجموع" : "Total", "+31.4R", "gold"),
+      kpi(ar ? "أقصى هبوط" : "Max drawdown", "11.8R", "")
     ].join("");
-
-    var tb = document.querySelector("#pairTable tbody");
-    var rows = BT.pairs.map(function(p){
-      return "<tr><td class='sym'>"+p.sym+"</td><td class='n'>"+fmt(p.trades,0)+"</td>"+
-        "<td class='n'>"+fmt(p.wr,1)+"%</td>"+
-        "<td class='n "+signCls(p.net)+"'>"+money(p.net)+"</td>"+
-        "<td class='n "+signCls(p.dd)+"'>"+money(p.dd)+"</td>"+
-        "<td class='n dim'>"+fmt(p.stop_pct,2)+"%</td></tr>";
-    }).join("");
-    rows += "<tr class='total'><td class='sym'>"+t("total")+"</td><td class='n'>"+fmt(BT.fx_total.trades,0)+"</td>"+
-      "<td class='n'>"+fmt(BT.fx_total.wr,1)+"%</td>"+
-      "<td class='n "+signCls(BT.fx_total.net)+"'>"+money(BT.fx_total.net)+"</td>"+
-      "<td class='n dim'>–</td><td class='n dim'>–</td></tr>";
-    tb.innerHTML = rows;
-
-    chart(document.getElementById("btChart"), BT.curves.gold, "#e2b45c", t("goldCurve"));
-    chart(document.getElementById("fxChart"), BT.curves.fx, "#8f9fb0", t("fxCurve"));
-
-    var stops = BT.pairs.reduce(function(a,p){return a+p.stops;},0);
-    var N = lang === "ar" ? [
-      "<b>السبريد مش محسوب في البيانات.</b> سبريد 1 بيب على " + BT.fx_total.trades + " صفقة عملات يكلف حوالي 46 دولار، أكتر من صافي الأزواج كله (" + money(BT.fx_total.net) + " دولار). يعني العملات على الحقيقة، بالتكاليف، سالبة.",
-      "<b>الستوب ما اشتغلش على العملات غير " + stops + " مرة</b> في " + BT.fx_total.trades + " صفقة. فالنتيجة على العملات مش نتيجة ستوب، هي أقرب لـ«ادخل واستنى لحد 23:30». على الذهب الستوب اشتغل " + BT.gold.stops + " مرة من " + BT.gold.trades + ".",
-      "<b>2500 نقطة مش نفس المسافة على كل زوج:</b> 0.62% من سعر الذهب، و4.45% على NZDUSD. نفس الرقم بيعني مخاطرة مختلفة تماماً من زوج لزوج (العمود الأخير في الجدول).",
-      "<b>النتيجة كلها في الذهب.</b> " + money(BT.gold.net) + " دولار للذهب مقابل " + money(BT.fx_total.net) + " للأزواج العشرة. وده اتجاه قوي في نافذة واحدة (~10 أسابيع)، مش دليل إنه هيتكرر.",
-      "<b>البيانات أسعار من مصدر عام</b> (5 دقايق)، مش من البروكر، ومفيش فيها عمولة ولا سواب. إشارات الاختبار محاكاة لقاعدة «هاي/لو اليوم اللي فات»، مش مستويات قناة بعينها.",
-      "<b>النسخة الأولى كانت بإغلاق 21:00 UTC:</b> ذهب +431.50 وعملات +31.36. بعد ما الإغلاق اتغيّر لـ23:30 UTC بقى ذهب +482.00 وعملات +39.68. فرق صغير، مش تحسين."
+    var N = ar ? [
+      "<b>الشرائح:</b> تدريب +0.035R، تحقق +0.022R، عيّنة محجوزة +0.022R (279 صفقة، +6.0R، نسبة كسب 47.7%، أقصى هبوط 5.2R). الشرايح التلاتة موجبة، وده أضعف من إننا نقول إن القاعدة مضمونة.",
+      "<b>القاعدة مش بتعمم على كل الأزواج:</b> نفس القاعدة على 10 أزواج طلعت +0.003R — يعني صفر. اللي جاب الرقم هو التلات أزواج.",
+      "<b>USDJPY لوحده جاب أغلب النتيجة:</b> +22.3R من +31.4R. ده تركيز في زوج واحد، مش اتساق.",
+      "<b>t = 1.9، أقل من 2.</b> يعني الباكتست لوحده مش دليل إحصائي كافي، ومش هنقول عليه ناجح.",
+      "<b>مفيش سبريد ولا عمولة ولا سواب</b> في البيانات، والأرقام دي بـ1% مخاطرة للصفقة وحد خسارة يومي 2%.",
+      "<b>الشريط اللي بيحكم:</b> 300 صفقة مقفولة، متوسط ≥ +0.02R، t ≥ 2، أقصى هبوط ≤ 15R — الأربعة مع بعض، وإلا يبقى فشل. الحكم بيتطبع من verdict.py على سجل القياس الأمامي، مش على الباكتست."
     ] : [
-      "<b>Spread is not in the data.</b> One pip of spread across " + BT.fx_total.trades + " currency trades costs about 46 USD, more than the pairs' entire net (" + money(BT.fx_total.net) + " USD). After real costs the pairs are negative.",
-      "<b>The stop fired " + stops + " time(s) on the pairs</b> out of " + BT.fx_total.trades + " trades. So the pairs' result is not a stop-driven result, it is closer to \"enter and hold to 23:30\". On gold the stop fired " + BT.gold.stops + " times out of " + BT.gold.trades + ".",
-      "<b>2,500 points is not the same distance everywhere:</b> 0.62% of the gold price, but 4.45% on NZDUSD. The same number means very different risk per pair (last column).",
-      "<b>All of the result sits in gold:</b> " + money(BT.gold.net) + " USD on gold versus " + money(BT.fx_total.net) + " USD on the ten pairs. And that is one strong trend inside one window (~10 weeks), not evidence it repeats.",
-      "<b>The data is public 5-minute prices,</b> not broker data, and carries no commission or swap. Backtest signals simulate a \"prior day high/low\" rule, not one specific channel's levels.",
-      "<b>The first run closed at 21:00 UTC:</b> gold +431.50 and pairs +31.36. After the close moved to 23:30 UTC it became gold +482.00 and pairs +39.68. A small difference, not an improvement."
+      "<b>Slices:</b> train +0.035R, validate +0.022R, held-out +0.022R (279 trades, +6.0R, 47.7% win, 5.2R max drawdown). All three positive, which is weaker than claiming the rule is safe.",
+      "<b>The rule does not generalise:</b> the same rule on ten pairs returns +0.003R, which is zero. The three pairs are what produced the number.",
+      "<b>USDJPY carried most of it:</b> +22.3R of the +31.4R. That is concentration in one pair, not consistency.",
+      "<b>t = 1.9, below 2.</b> The backtest on its own is not enough statistical evidence, and it is not called a success.",
+      "<b>No spread, commission or swap</b> in the data, and these numbers use 1% risk per trade with a 2% daily loss cap.",
+      "<b>The bar that decides:</b> 300 closed trades, mean at least +0.02R, t at least 2, max drawdown at most 15R, all four together or it fails. verdict.py prints that verdict from the forward-test log, not from the backtest."
     ];
     document.getElementById("btNotes").innerHTML = N.map(function(x){return "<li>"+x+"</li>";}).join("");
   }
@@ -595,8 +573,6 @@ footer p{margin:0 0 6px}
   var rz; window.addEventListener("resize", function(){
     clearTimeout(rz);
     rz = setTimeout(function(){
-      chart(document.getElementById("btChart"), BT.curves.gold, "#e2b45c", t("goldCurve"));
-      chart(document.getElementById("fxChart"), BT.curves.fx, "#8f9fb0", t("fxCurve"));
       if (lastLive && !lastLive.__error && Array.isArray(lastLive.trades) && lastLive.trades.length) paintLive(lastLive);
     }, 250);
   });
