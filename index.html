@@ -289,6 +289,7 @@ footer p{margin:0 0 6px}
       stampLine: "آخر تحديث: ", noStamp: "–",
       wStop: "ستوب", wSession: "إغلاق الجلسة", wManual: "يدوي", wTp: "هدف", wOther: "أخرى", wCloseAll: "إغلاق الكل",
       wManualOutage: "إغلاق يدوي (توقف المحرّك)",
+      testMark: "صفقة اختبار، مش جزء من العدّ",
       engineOff: "المحرّك متوقف دلوقتي: مفيش تشغيل تلقائي، والأرقام تحت مش بتتحدّث لوحدها. آخر تحديث مكتوب في الفوتر، والصفقة اللي في الجدول اتقفلت يدوي لأن المحرّك واقف.",
       localTime: "الأوقات بتوقيت جهازك."
     },
@@ -314,6 +315,7 @@ footer p{margin:0 0 6px}
       stampLine: "Last updated: ", noStamp: "–",
       wStop: "stop", wSession: "session close", wManual: "manual", wTp: "take profit", wOther: "other", wCloseAll: "close all",
       wManualOutage: "Manual close (engine stopped)",
+      testMark: "test trade, not counted",
       engineOff: "The engine is stopped right now: nothing runs automatically and these numbers are not updating themselves. The last update is in the footer, and the trade in the table was closed by hand because the engine is stopped.",
       localTime: "Times shown in your device's timezone."
     }
@@ -511,7 +513,8 @@ footer p{margin:0 0 6px}
     var kp = [];
     kp.push(kpi(t("tradeLog"), fmt(trades.length,0), "teal"));
     kp.push(kpi(t("net"), money(net) + " $", ""));
-    kp.push(kpi(t("winrate"), fmt(100*wins/trades.length,1) + "%", ""));
+    var counted = trades.filter(function(tr){ return !tr.test; }).length;
+    kp.push(kpi(t("winrate"), counted ? fmt(100*wins/counted,1) + "%" : "–", ""));
     kp.push(kpi(t("dd"), money(dd) + " $", ""));
     var meta = [];
     if (acc2.balance != null) meta.push(t("balance")+" <span class='n'>"+fmt(acc2.balance)+"</span> "+ccy);
@@ -533,7 +536,7 @@ footer p{margin:0 0 6px}
         "<td class='n'>"+px(tr.open_price)+"</td>"+
         "<td class='n'>"+px(tr.close_price)+"</td>"+
         "<td class='n "+signCls(v)+"'>"+money(v)+"</td>"+
-        "<td class='dim'>"+(wmap[why]||t("wOther"))+"</td></tr>";
+        "<td class='dim'>"+(wmap[why]||t("wOther"))+(tr.test ? (" · "+t("testMark")) : "")+"</td></tr>";
     }).join("");
 
     body.innerHTML =
