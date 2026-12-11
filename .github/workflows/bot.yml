@@ -76,22 +76,6 @@ jobs:
           python -m pip install --disable-pip-version-check --no-input MetaTrader5
           python -c "import MetaTrader5, sys; print('TICK_PIP=ok version=' + MetaTrader5.__version__)"
 
-      - name: start MT5 terminal
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $exe = "C:\Program Files\MetaTrader 5\terminal64.exe"
-          if (-not (Test-Path $exe)) { throw "MT5 terminal not found" }
-          Start-Process -FilePath $exe -ArgumentList "/portable" | Out-Null
-          $deadline = (Get-Date).AddMinutes(3)
-          while ((Get-Date) -lt $deadline) {
-            $p = Get-Process terminal64 -ErrorAction SilentlyContinue
-            if ($p) { "TICK_TERMINAL=running pid=$($p.Id)"; break }
-            Start-Sleep -Seconds 3
-          }
-          if (-not (Get-Process terminal64 -ErrorAction SilentlyContinue)) { throw "MT5 terminal process did not start" }
-          Start-Sleep -Seconds 20
-
       - name: preflight (demo guard)
         shell: pwsh
         env:
@@ -154,10 +138,20 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          $logdir = Join-Path $env:APPDATA "MetaTrader 5\logs"
-          if (Test-Path $logdir) {
-            Get-ChildItem $logdir -Filter *.log | Sort-Object LastWriteTime | Select-Object -Last 1 | ForEach-Object {
-              "TICK_LOG=$($_.FullName)"
-              Get-Content $_.FullName -Tail 50
+          $dirs = @((Join-Path $env:APPDATA "MetaTrader 5\logs"), "C:\Program Files\MetaTrader 5\logs")
+          $found = $false
+          foreach ($d in $dirs) {
+            "TICK_LOGDIR=$d exists=$(Test-Path $d)"
+            if (Test-Path $d) {
+              Get-ChildItem $d -Filter *.log -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1 | ForEach-Object {
+                $found = $true
+                "TICK_LOG=$($_.FullName)"
+                Get-Content $_.FullName -Tail 50
+              }
             }
-          } else { "TICK_LOG=none" }
+          }
+          if (-not $found) { "TICK_LOG=none" }
+          "---- processes ----"
+          Get-Process | Where-Object { $_.ProcessName -match "terminal|metatrader" } | Select-Object Id, ProcessName, StartTime, Responding | Format-Table -AutoSize | Out-String
+          "---- windows ----"
+          Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Id, ProcessName, MainWindowTitle | Format-Table -AutoSize | Out-String
