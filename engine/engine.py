@@ -372,7 +372,7 @@ def tick() -> dict:
 
     if halt:
         notes.append("البوت موقوف (halt.txt موجود) — إدارة الصفقات المفتوحة شغالة، مفيش دخول جديد")
-    elif not entries_allowed and not session_close:
+    elif not entries_allowed:
         notes.append("بره نافذة التشغيل (06:00-22:30 القاهرة) — مفيش دخول جديد")
     if not risk_ok:
         notes.append("خسارة اليوم وصلت الحد — مفيش دخول جديد النهاردة")
