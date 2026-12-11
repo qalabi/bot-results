@@ -265,7 +265,8 @@ footer p{margin:0 0 6px}
     </div>
     <p class="sec-note" id="liveNote"></p>
 
-    <p class="sec-note" id="liveSessionStatus" role="status" hidden></p>
+    <div id="openBox"></div>
+
     <div id="liveBody"></div>
   </section>
 
@@ -296,7 +297,6 @@ footer p{margin:0 0 6px}
       fxCurve: "الأزواج العشرة: النتيجة التراكمية بالدولار (0.01 لوت)",
       liveNote: "دي مش أرقام الاختبار اللي فوق. دي صفقات اتنفّذت فعلاً على حساب تجريبي بأسعار السوق، والقسم بيتحدّث من ملف بيانات البوت. لو الملف فاضي أو لسه ما اتنشرش، مش هتلاقي أرقام، ومش هتلاقي أصفار مكانها.",
       noTradesT: "الحساب الديمو لسه ما دخلش ولا صفقة",
-      outsideSession: "خارج جلسة التداول (06:00–22:30 بتوقيت القاهرة).",
       noTradesP: "البوت جاهز ومستني أول صفقة تتقفل. أول ما تتقفل صفقة، بتظهر هنا لوحدها: الزوج، الاتجاه، وقت الدخول والخروج، والنتيجة بالدولار، ومعاها منحنى الرصيد.",
       noDataT: "لسه مفيش بيانات ديمو منشورة",
       noDataP: "الملف اللي البوت بيكتبه لسه ما وصلش الصفحة. الأرقام بتظهر أول ما البوت يكتبه.",
@@ -321,7 +321,6 @@ footer p{margin:0 0 6px}
       fxCurve: "Ten pairs: cumulative result in USD (0.01 lot)",
       liveNote: "These are not the backtest numbers above. These are trades that actually ran on a demo account at market prices, and the section is driven by a data file the bot writes. If the file is empty or not published yet, you get no numbers, and no zeros standing in for them.",
       noTradesT: "The demo account has not traded yet",
-      outsideSession: "Outside session (06:00–22:30 Cairo time).",
       noTradesP: "The bot is ready and waiting for the first closed trade. As soon as one closes it appears here on its own: pair, direction, entry and exit time, result in USD, plus the balance curve.",
       noDataT: "No demo data published yet",
       noDataP: "The file the bot writes has not reached the page yet. Numbers appear as soon as the bot writes it.",
@@ -469,14 +468,31 @@ footer p{margin:0 0 6px}
   function stateBox(icon, title, body){
     return "<div class='state'><div class='ic'>"+icon+"</div><div><b>"+title+"</b><p>"+body+"</p></div></div>";
   }
+  function paintOpen(data){
+    var box = document.getElementById("openBox");
+    if (!box) { return; }
+    var rows = (data && Array.isArray(data.open)) ? data.open : [];
+    if (!rows.length) { box.innerHTML = ""; return; }
+    var ar = (lang === "ar");
+    var h = "<div class='state'><div class='ic'>▸</div><div><b>" + (ar ? "صفقات مفتوحة دلوقتي" : "Open right now") + "</b><p>";
+    rows.forEach(function(o){
+      var dir = (o.direction === "buy") ? (ar ? "شراء" : "buy") : (ar ? "بيع" : "sell");
+      h += o.symbol + " " + dir + " " + o.volume +
+           " · " + (ar ? "دخول" : "entry") + " " + o.open_price +
+           " · " + (ar ? "وقف" : "stop") + " " + o.sl +
+           (o.price ? (" · " + (ar ? "دلوقتي" : "now") + " " + o.price) : "") +
+           (o.test ? (" <b>" + (ar ? "— صفقة اختبار، مش جزء من العدّ" : "— test trade, not counted") + "</b>") : "") +
+           "<br>";
+    });
+    h += "</p></div></div>";
+    box.innerHTML = h;
+  }
+
   function paintLive(data){
+    paintOpen(data);
     var body = document.getElementById("liveBody");
     var stampEl = document.getElementById("liveStamp");
     var topEl = document.getElementById("topStamp");
-    var sessionEl = document.getElementById("liveSessionStatus");
-    var outsideSession = !!(data && !data.__error && data.session_status === "outside_session");
-    sessionEl.textContent = outsideSession ? t("outsideSession") : "";
-    sessionEl.hidden = !outsideSession;
 
     if (data && data.__error){
       stampEl.textContent = t("noStamp");
@@ -509,6 +525,7 @@ footer p{margin:0 0 6px}
     var start = (data.account && data.account.starting_balance) || 0;
     var net = 0, wins = 0, curve = [], peak = -Infinity, dd = 0, run = start;
     trades.forEach(function(tr){
+      if (tr.test) { return; }
       var v = Number(tr.net_usd !== undefined && tr.net_usd !== null ? tr.net_usd : (tr.profit_usd||0));
       net += v; if (v > 0) wins++;
       run += v; curve.push([new Date(tr.close_time||tr.exit_time).getTime(), run]);
@@ -575,8 +592,6 @@ footer p{margin:0 0 6px}
 
   applyLang();
   loadLive();
-  setInterval(loadLive, 60000);
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden) loadLive(); });
   var rz; window.addEventListener("resize", function(){
     clearTimeout(rz);
     rz = setTimeout(function(){
