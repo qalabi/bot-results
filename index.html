@@ -243,6 +243,7 @@ footer p{margin:0 0 6px}
       <span class="badge warn hide" id="staleBadge" data-ar="البيانات متأخرة" data-en="Data is stale"></span>
     </div>
     <p class="sec-note" id="liveNote"></p>
+    <p class="sec-note hide" id="engineOffBox"></p>
 
     <div id="openBox"></div>
 
@@ -287,6 +288,8 @@ footer p{margin:0 0 6px}
       liveCurve: "منحنى الرصيد (ورقي)",
       stampLine: "آخر تحديث: ", noStamp: "–",
       wStop: "ستوب", wSession: "إغلاق الجلسة", wManual: "يدوي", wTp: "هدف", wOther: "أخرى", wCloseAll: "إغلاق الكل",
+      wManualOutage: "إغلاق يدوي (توقف المحرّك)",
+      engineOff: "المحرّك متوقف دلوقتي: مفيش تشغيل تلقائي، والأرقام تحت مش بتتحدّث لوحدها. آخر تحديث مكتوب في الفوتر، والصفقة اللي في الجدول اتقفلت يدوي لأن المحرّك واقف.",
       localTime: "الأوقات بتوقيت جهازك."
     },
     en: {
@@ -310,6 +313,8 @@ footer p{margin:0 0 6px}
       liveCurve: "Balance curve (paper)",
       stampLine: "Last updated: ", noStamp: "–",
       wStop: "stop", wSession: "session close", wManual: "manual", wTp: "take profit", wOther: "other", wCloseAll: "close all",
+      wManualOutage: "Manual close (engine stopped)",
+      engineOff: "The engine is stopped right now: nothing runs automatically and these numbers are not updating themselves. The last update is in the footer, and the trade in the table was closed by hand because the engine is stopped.",
       localTime: "Times shown in your device's timezone."
     }
   };
@@ -448,6 +453,16 @@ footer p{margin:0 0 6px}
 
   function paintLive(data){
     paintOpen(data);
+    var offBox = document.getElementById("engineOffBox");
+    if (offBox) {
+      if (data && data.engine_disabled === true) {
+        offBox.textContent = t("engineOff");
+        offBox.classList.remove("hide");
+      } else {
+        offBox.textContent = "";
+        offBox.classList.add("hide");
+      }
+    }
     var body = document.getElementById("liveBody");
     var stampEl = document.getElementById("liveStamp");
     var topEl = document.getElementById("topStamp");
@@ -508,7 +523,7 @@ footer p{margin:0 0 6px}
       var d = String(tr.direction||tr.side||"").toLowerCase();
       var v = Number(tr.net_usd !== undefined && tr.net_usd !== null ? tr.net_usd : (tr.profit_usd||0));
       var why = String(tr.close_reason||"other");
-      var wmap = {stop:t("wStop"), session_close:t("wSession"), session:t("wSession"), manual:t("wManual"), take_profit:t("wTp"), tp:t("wTp"), closeall:t("wCloseAll")};
+      var wmap = {stop:t("wStop"), session_close:t("wSession"), session:t("wSession"), manual:t("wManual"), take_profit:t("wTp"), tp:t("wTp"), closeall:t("wCloseAll"), manual_close_outage:t("wManualOutage")};
       var when = function(x){ if (!x) return "–"; var d = new Date(x);
         return isNaN(d) ? "–" : dshort(d) + " · " + hm(d); };
       return "<tr><td class='sym'>"+ (tr.symbol||"–") +"</td>"+
