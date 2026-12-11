@@ -84,6 +84,13 @@ jobs:
           MT5_SERVER: ${{ secrets.MT5_SERVER }}
         run: |
           $ErrorActionPreference = "Stop"
+          Get-Process terminal64 -ErrorAction SilentlyContinue | ForEach-Object {
+            "TICK_KILL=pid=$($_.Id)"
+            Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+          }
+          Start-Sleep -Seconds 2
+          if (Get-Process terminal64 -ErrorAction SilentlyContinue) { throw "preflight: a terminal64 process is still running after the kill" }
+          "TICK_KILL=clean"
           $json = $null
           for ($i = 1; $i -le 6; $i++) {
             $out = (python engine/mt5_exec.py --selftest 2>&1 | Out-String)
@@ -151,6 +158,8 @@ jobs:
             }
           }
           if (-not $found) { "TICK_LOG=none" }
+          $t = Get-Process terminal64 -ErrorAction SilentlyContinue
+          if ($t) { "TICK_WINDOW=$($t.MainWindowTitle)" } else { "TICK_WINDOW=none" }
           "---- processes ----"
           Get-Process | Where-Object { $_.ProcessName -match "terminal|metatrader" } | Select-Object Id, ProcessName, StartTime, Responding | Format-Table -AutoSize | Out-String
           "---- windows ----"
