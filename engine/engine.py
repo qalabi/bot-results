@@ -406,7 +406,8 @@ def write_live(state, market, now, in_session) -> None:
             "sl": row.get("sl") or 0.0,
             "tp": row.get("tp") or 0.0,
             "net_usd": row.get("net"),
-            "close_reason": row.get("close_reason") or "unknown",
+            "test": bool(row.get("test")),
+            "close_reason": (("test · " if row.get("test") else "") + (row.get("close_reason") or "unknown")),
         })
     payload = {
         "generated_at": iso(now),
@@ -426,6 +427,8 @@ def write_live(state, market, now, in_session) -> None:
                 "volume": t["volume"], "open_time": t["open_time"],
                 "open_price": t["open_price"], "sl": t["sl"],
                 "price": (market.get(t["symbol"]) or {}).get("price"),
+                "test": bool(t.get("test")),
+                "tp": t.get("tp") or 0.0,
             }
             for t in state.get("open") or []
         ],
