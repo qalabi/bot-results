@@ -210,7 +210,8 @@ def tick() -> dict:
 
     minute_of_day = now.hour * 60 + now.minute
     halt = (BASE / "halt.txt").exists()
-    entries_allowed = (not halt) and (NO_ENTRY_UNTIL[0] * 60 + NO_ENTRY_UNTIL[1]) <= minute_of_day < (SESSION_CLOSE[0] * 60 + SESSION_CLOSE[1])
+    in_session = (NO_ENTRY_UNTIL[0] * 60 + NO_ENTRY_UNTIL[1]) <= minute_of_day < (SESSION_CLOSE[0] * 60 + SESSION_CLOSE[1])
+    entries_allowed = (not halt) and in_session
     session_close = minute_of_day >= (SESSION_CLOSE[0] * 60 + SESSION_CLOSE[1])
     day_pnl = round(state["balance"] - state["day_start_balance"], 2)
     risk_ok = day_pnl > -(state["day_start_balance"] * MAX_DAILY_LOSS_PCT / 100.0)
@@ -379,11 +380,11 @@ def tick() -> dict:
     state["last_note"] = " · ".join(notes[:6])
 
     save_json(STATE_PATH, state)
-    write_live(state, market, now)
+    write_live(state, market, now, in_session)
     return {"state": state, "market": market, "notes": notes, "now": now}
 
 
-def write_live(state, market, now) -> None:
+def write_live(state, market, now, in_session) -> None:
     trades = []
     for line in TRADES_PATH.read_text(encoding="utf-8").splitlines() if TRADES_PATH.exists() else []:
         line = line.strip()
@@ -410,6 +411,7 @@ def write_live(state, market, now) -> None:
     payload = {
         "generated_at": iso(now),
         "mode": MODE,
+        "session_status": "inside_session" if in_session else "outside_session",
         "account": {
             "type": MODE,
             "currency": "USD",

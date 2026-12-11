@@ -265,6 +265,7 @@ footer p{margin:0 0 6px}
     </div>
     <p class="sec-note" id="liveNote"></p>
 
+    <p class="sec-note" id="liveSessionStatus" role="status" hidden></p>
     <div id="liveBody"></div>
   </section>
 
@@ -295,6 +296,7 @@ footer p{margin:0 0 6px}
       fxCurve: "الأزواج العشرة: النتيجة التراكمية بالدولار (0.01 لوت)",
       liveNote: "دي مش أرقام الاختبار اللي فوق. دي صفقات اتنفّذت فعلاً على حساب تجريبي بأسعار السوق، والقسم بيتحدّث من ملف بيانات البوت. لو الملف فاضي أو لسه ما اتنشرش، مش هتلاقي أرقام، ومش هتلاقي أصفار مكانها.",
       noTradesT: "الحساب الديمو لسه ما دخلش ولا صفقة",
+      outsideSession: "خارج جلسة التداول (06:00–22:30 بتوقيت القاهرة).",
       noTradesP: "البوت جاهز ومستني أول صفقة تتقفل. أول ما تتقفل صفقة، بتظهر هنا لوحدها: الزوج، الاتجاه، وقت الدخول والخروج، والنتيجة بالدولار، ومعاها منحنى الرصيد.",
       noDataT: "لسه مفيش بيانات ديمو منشورة",
       noDataP: "الملف اللي البوت بيكتبه لسه ما وصلش الصفحة. الأرقام بتظهر أول ما البوت يكتبه.",
@@ -319,6 +321,7 @@ footer p{margin:0 0 6px}
       fxCurve: "Ten pairs: cumulative result in USD (0.01 lot)",
       liveNote: "These are not the backtest numbers above. These are trades that actually ran on a demo account at market prices, and the section is driven by a data file the bot writes. If the file is empty or not published yet, you get no numbers, and no zeros standing in for them.",
       noTradesT: "The demo account has not traded yet",
+      outsideSession: "Outside session (06:00–22:30 Cairo time).",
       noTradesP: "The bot is ready and waiting for the first closed trade. As soon as one closes it appears here on its own: pair, direction, entry and exit time, result in USD, plus the balance curve.",
       noDataT: "No demo data published yet",
       noDataP: "The file the bot writes has not reached the page yet. Numbers appear as soon as the bot writes it.",
@@ -470,6 +473,10 @@ footer p{margin:0 0 6px}
     var body = document.getElementById("liveBody");
     var stampEl = document.getElementById("liveStamp");
     var topEl = document.getElementById("topStamp");
+    var sessionEl = document.getElementById("liveSessionStatus");
+    var outsideSession = !!(data && !data.__error && data.session_status === "outside_session");
+    sessionEl.textContent = outsideSession ? t("outsideSession") : "";
+    sessionEl.hidden = !outsideSession;
 
     if (data && data.__error){
       stampEl.textContent = t("noStamp");
