@@ -88,14 +88,12 @@ class MT5Executor:
             mt5.shutdown()          # اقفل أي اتصال سابق قبل ما نحاول تاني
         except Exception:
             pass
-        kwargs = {"portable": True} if self.path else {}
         ok = mt5.initialize(
             login=int(creds.get("login") or 0),
             password=creds.get("password") or "",
             server=creds.get("server") or "",
             path=self.path,
-            **kwargs,
-        ) if creds.get("login") else mt5.initialize(path=self.path, **kwargs) if self.path else mt5.initialize()
+        )
         if not ok:
             err = mt5.last_error()
             raise RuntimeError(f"فشل الاتصال بميتاتريدر: {err}")
