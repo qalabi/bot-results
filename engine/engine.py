@@ -7,8 +7,8 @@
 - الأزواج المسموحة: EURUSD و GBPUSD و USDJPY بس.
 - المعادن ممنوعة (ذهب/فضة/بلاتين/بلاديوم) — البوت بيرفضها بالكود.
 - وقف 100 نقطة، مفيش هدف.
-- البوت شغال بس من 06:00 لـ22:30 القاهرة (04:00-20:30 UTC)، وأي صفقة
-  مفتوحة بتتقفل عند 22:30، ومفيش دخول جديد بعد كده لحد 06:00.
+- البوت شغال بس من 04:00 إلى 20:30 UTC، وأي صفقة
+  مفتوحة بتتقفل عند 20:30 UTC، ومفيش دخول جديد بعد كده لحد 04:00 UTC.
 - مخاطرة 1% من الرصيد للصفقة، أقصى صفقتين مفتوحتين، أقصى 5 صفقات في اليوم،
   ولو خسارة اليوم وصلت 3% مفيش دخول جديد.
 
@@ -31,11 +31,10 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 UTC = timezone.utc
-CAIRO = timezone(timedelta(hours=2))
 
 BASE = Path(__file__).resolve().parent
 STATE_PATH = BASE / "state.json"
@@ -58,8 +57,8 @@ RISK_PCT = 1.0
 MAX_OPEN = 2
 MAX_TRADES_DAY = 5
 MAX_DAILY_LOSS_PCT = 2.0
-NO_ENTRY_UNTIL = (4, 0)      # UTC — 06:00 القاهرة: أول وقت مسموح للدخول
-SESSION_CLOSE = (20, 30)     # UTC — 22:30 القاهرة: مفيش دخول بعده وبنقفل المفتوح
+NO_ENTRY_UNTIL = (4, 0)      # UTC: أول وقت مسموح للدخول
+SESSION_CLOSE = (20, 30)     # UTC: مفيش دخول بعده وبنقفل المفتوح
 BREAKOUT_MAX_AGE_MIN = 45
 BLOCKED_METAL_MARKS = ("XAU", "XAG", "XPT", "XPD", "GOLD", "SILVER", "PLATINUM", "PALLADIUM")
 MODE = os.environ.get("BOT_MODE", "paper").strip().lower()
@@ -85,8 +84,8 @@ def iso(dt: datetime) -> str:
     return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def cairo_str(dt: datetime) -> str:
-    return dt.astimezone(CAIRO).strftime("%Y-%m-%d %H:%M")
+def utc_display(dt: datetime) -> str:
+    return dt.astimezone(UTC).strftime("%Y-%m-%d %H:%M")
 
 
 def is_metal(symbol: str) -> bool:
@@ -414,7 +413,7 @@ def tick() -> dict:
     if halt:
         notes.append("البوت موقوف (halt.txt موجود) — إدارة الصفقات المفتوحة شغالة، مفيش دخول جديد")
     elif not entries_allowed:
-        notes.append("بره نافذة التشغيل (06:00-22:30 القاهرة) — مفيش دخول جديد")
+        notes.append("بره نافذة التشغيل (04:00-20:30 UTC) — مفيش دخول جديد")
     if not risk_ok:
         notes.append("خسارة اليوم وصلت الحد — مفيش دخول جديد النهاردة")
     state["last_note"] = " · ".join(notes[:6])
@@ -484,7 +483,7 @@ def status_text(result=None) -> str:
     market = (result or {}).get("market") or {}
     now = (result or {}).get("now") or now_utc()
     lines = ["🤖 بوت التداول — تشغيل ورقي بأسعار حقيقية (مش حساب حقيقي)"]
-    lines.append("آخر فحص: %s القاهرة" % cairo_str(now))
+    lines.append("آخر فحص: %s UTC" % utc_display(now))
     lines.append("الرصيد: %.2f$ · مع المفتوح: %.2f$" % (state["balance"], state.get("equity", state["balance"])))
     open_trades = state.get("open") or []
     if open_trades:

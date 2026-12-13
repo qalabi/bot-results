@@ -207,7 +207,7 @@ footer p{margin:0 0 6px}
               data-en="A fixed stop on every trade, no take profit. A trade ends on its stop or at the window close."></span>
       </div>
       <div class="rule">
-        <b data-ar="نافذة 06:00–22:30 القاهرة" data-en="Window 06:00-22:30 Cairo"></b>
+        <b data-ar="نافذة 04:00–20:30 UTC" data-en="Window 04:00-20:30 UTC"></b>
         <span data-ar="مفيش دخول خارجها، وأي صفقة لسه مفتوحة الساعة 22:30 بتتقفل عندها."
               data-en="No entries outside it, and anything still open at 22:30 is closed then."></span>
       </div>
@@ -226,8 +226,8 @@ footer p{margin:0 0 6px}
     </div>
     <div class="sc bt" style="margin:0 0 20px">
       <div class="tag" data-ar="تنبيه — اقرأ قبل الأرقام" data-en="Notice: read before the numbers"></div>
-      <p data-ar="الأرقام اللي تحت من إعادة تشغيل القاعدة الحالية على سنتين من أسعار تاريخية: تلات أزواج، وقف 100 نقطة، نافذة 06:00–22:30 القاهرة. مفيش سبريد ولا عمولة ولا سواب في البيانات، فالأرقام دي أحسن من الواقع شوية."
-         data-en="The numbers below come from replaying the current rule over two years of historical prices: three pairs, a 100-pip stop, and the 06:00-22:30 Cairo window. The data carries no spread, commission or swap, so these numbers are a little better than reality."></p>
+      <p data-ar="الأرقام اللي تحت من إعادة تشغيل القاعدة الحالية على سنتين من أسعار تاريخية: تلات أزواج، وقف 100 نقطة، نافذة 04:00–20:30 UTC. مفيش سبريد ولا عمولة ولا سواب في البيانات، فالأرقام دي أحسن من الواقع شوية."
+         data-en="The numbers below come from replaying the current rule over two years of historical prices: three pairs, a 100-pip stop, and the 04:00-20:30 UTC window. The data carries no spread, commission or swap, so these numbers are a little better than reality."></p>
     </div>
     <p class="sec-note" id="btNote"></p>
 
@@ -328,7 +328,7 @@ footer p{margin:0 0 6px}
     return Number(n).toLocaleString("en-US",{minimumFractionDigits:d===undefined?2:d,maximumFractionDigits:d===undefined?2:d}); }
   function px(v){ if (v === null || v === undefined || isNaN(v)) return "–";
     var a = Math.abs(Number(v)); return fmt(v, a >= 100 ? 2 : (a >= 10 ? 3 : 5)); }
-  function loc(){ return lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB"; }
+  function loc(){ return lang === "ar" ? "ar-u-nu-latn" : "en-GB"; }
   function dlong(iso){ if (!iso) return "–";
     var d = new Date(String(iso).slice(0,10) + "T12:00:00Z");
     return d.toLocaleDateString(loc(), {day:"numeric", month:"long", year:"numeric"}); }
@@ -397,8 +397,8 @@ footer p{margin:0 0 6px}
   function renderBacktest(){
     var ar = (lang === "ar");
     document.getElementById("btNote").textContent = ar
-      ? "1,108 صفقة على سنتين من أسعار تاريخية، على التلات أزواج بس، بوقف 100 نقطة ونافذة 06:00–22:30 القاهرة. مفيش سبريد ولا عمولة في البيانات، والنتيجة على الباكتست لوحده مش كفاية للحكم — عشان كده فيه قياس أمامي."
-      : "1,108 trades over two years of historical prices, on the three pairs only, with a 100-pip stop and the 06:00-22:30 Cairo window. The data carries no spread and no commission, and the backtest alone is not enough to judge the rule, which is why there is a forward test.";
+      ? "1,108 صفقة على سنتين من أسعار تاريخية، على التلات أزواج بس، بوقف 100 نقطة ونافذة 04:00–20:30 UTC. مفيش سبريد ولا عمولة في البيانات، والنتيجة على الباكتست لوحده مش كفاية للحكم — عشان كده فيه قياس أمامي."
+      : "1,108 trades over two years of historical prices, on the three pairs only, with a 100-pip stop and the 04:00-20:30 UTC window. The data carries no spread and no commission, and the backtest alone is not enough to judge the rule, which is why there is a forward test.";
     document.getElementById("btStamp").textContent = ar ? "10 ديسمبر 2026" : "10 Dec 2026";
     document.getElementById("btKpis").innerHTML = [
       kpi(ar ? "صفقات" : "Trades", "1,108", ""),

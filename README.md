@@ -43,7 +43,7 @@ python export_results.py --out data\live.json
 
 ودي مش جزء من التشغيل الحالي.
 
-تقرير يومي (بعد إغلاق 23:30 UTC، يعني 01:30 بتوقيت القاهرة):
+تقرير يومي (بعد إغلاق 23:30 UTC):
 
 ```bat
 python export_results.py --report daily
