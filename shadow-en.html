@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entry-method measurement (shadow) — simulation results</title>
+<style>
+:root{--bg:#0a0e13;--card:#111a24;--line:#1d2937;--ink:#e9eff6;--ink2:#a3b5c7;--gold:#e2b45c;--teal:#38c6a8;--green:#4fd18b;--red:#f0736f}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 500px at 80% -10%,#16222e 0,rgba(10,14,19,0) 60%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 6px}
+.sub{color:var(--ink2);font-size:14.5px;margin:0 0 18px}
+.badge{display:inline-block;background:#2a2214;color:var(--gold);border:1px solid #4a3a1c;border-radius:999px;padding:2px 10px;font-size:12.5px;margin-inline-start:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--ink2);font-weight:600;font-size:13px}
+td.n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.meta{color:var(--ink2);font-size:13.5px}
+ul{color:var(--ink2);font-size:14px}
+a{color:var(--teal)}
+.k{color:var(--ink);font-weight:600}
+</style>
+<link rel="canonical" href="https://qalabi.github.io/bot-results/shadow-en.html"><link rel="alternate" hreflang="ar" href="https://qalabi.github.io/bot-results/shadow.html"><link rel="alternate" hreflang="en" href="https://qalabi.github.io/bot-results/shadow-en.html"><link rel="alternate" hreflang="x-default" href="https://qalabi.github.io/bot-results/shadow.html"></head>
+<body>
+<div class="wrap">
+  <h1>Entry-method measurement (shadow) <span class="badge">Simulation — not real execution</span></h1>
+  <p class="sub">A comparison of three entry methods on identical settings, so the decision rests on numbers, not on a hunch.</p>
+
+  <div class="card meta">
+    <div>Test start: <span class="k">22 December 2026</span></div>
+    <div>Last update of the numbers: <span class="k">24 December 2026 — 11:00 PM (Cairo)</span></div>
+    <div>Days with settings: <span class="k">3 days</span> · Settings: <span class="k">38</span></div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Variant</th><th>Triggered</th><th>Settled</th><th>Winning</th><th>Net R</th><th>Mean R per trade</th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b> — limit at the midpoint of the last opposing candle (current rule)</td><td class="n">11 / 38</td><td class="n">11</td><td class="n">6</td><td class="n pos">+6.45</td><td class="n pos">+0.59</td></tr>
+        <tr><td><b>B</b> — market entry at the close of the break candle</td><td class="n">38 / 38</td><td class="n">31</td><td class="n">28</td><td class="n neg">−6.32</td><td class="n neg">−0.20</td></tr>
+        <tr><td><b>C</b> — limit at a 50% retrace of the break candle's body (4 candles)</td><td class="n">15 / 38</td><td class="n">14</td><td class="n">11</td><td class="n neg">−0.48</td><td class="n neg">−0.03</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <p><b>What the numbers say:</b></p>
+    <ul>
+      <li>A is the least triggered (29%) yet the best on net — because the entry sits far from the target, so a winning trade is a full 2R.</li>
+      <li>B always triggers and wins 90% of the time, and still loses: a market entry after the break sits close to the target, so a winner is a small fraction of R while a loser is a full −1R.</li>
+      <li>C sits in the middle, close to zero.</li>
+      <li>All of A's profit comes from one day (23 December: 8 trades, +6.60R). 22 December was −0.15R over 3 trades.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <p><b>The demo account — separate from the table above:</b></p>
+    <p class="meta">One trade has closed: EURJPY sell, net <span class="n neg">−33.15$</span> (price −26.01, swap −5.70, commission −1.44). Current balance <span class="n">9,966.85$</span> of 10,000$. Date: 24 December 2026.</p>
+  </div>
+
+  <div class="card meta">
+    <p><b>Method limits — read before the numbers:</b></p>
+    <ul>
+      <li>The numbers are a simulation on hourly candles from public data (Yahoo), not real execution, and there is no real spread.</li>
+      <li>Every trade carries a flat 0.05R cost.</li>
+      <li>When the move inside a single candle is ambiguous, the stop is counted before the target (conservative).</li>
+      <li>The target is 2R and the stop matches the live rule exactly in all three variants.</li>
+      <li>There is no investment advice here, and leveraged trading loses faster than you expect.</li>
+    </ul>
+    <p><a href="./index-en.html">← Back to the main results page</a> · <a href="shadow.html" hreflang="ar" lang="ar">العربية</a></p>
+  </div>
+</div>
+</body>
+</html>

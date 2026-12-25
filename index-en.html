@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bot results: backtest and live paper ledger</title>
+<meta name="description" content="Automated trading bot results: a backtest on historical prices, and a separate section for a paper ledger at real market prices.">
+<meta name="robots" content="index,follow">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0e13'/%3E%3Cpath d='M7 21l6-7 5 4 7-9' stroke='%2335c2a5' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a0e13;--bg2:#0d131b;--card:#111a24;--card2:#0e161f;--line:#1d2937;--line2:#27384a;
+  --ink:#e9eff6;--ink2:#a3b5c7;--ink3:#71869b;
+  --gold:#e2b45c;--goldbg:#2a2214;--goldline:#4a3a1c;
+  --teal:#38c6a8;--tealbg:#0f2a26;--tealline:#1d4a42;
+  --green:#4fd18b;--red:#f0736f;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 500px at 80% -10%, #16222e 0%, rgba(10,14,19,0) 60%),
+    radial-gradient(900px 420px at 10% 0%, #131c26 0%, rgba(10,14,19,0) 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--teal)}
+.num{font-variant-numeric:tabular-nums}
+.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
+  background:rgba(10,14,19,.82);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:.2px}
+.brand .glyph{width:26px;height:26px;border-radius:8px;background:var(--tealbg);border:1px solid var(--tealline);
+  display:grid;place-items:center;color:var(--teal);font-size:14px}
+.top-right{display:flex;align-items:center;gap:10px}
+.stamp{font-size:12.5px;color:var(--ink3)}
+.lang{background:transparent;color:var(--ink2);border:1px solid var(--line2);border-radius:9px;
+  padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.lang:hover{color:var(--ink);border-color:var(--ink3)}
+
+/* ---------- hero ---------- */
+.hero{padding:44px 0 8px}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.2;margin:0 0 10px;letter-spacing:-.3px}
+.sub{color:var(--ink2);font-size:16.5px;margin:0;max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;
+  padding:4px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2);margin-bottom:16px}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
+
+/* ---------- the split (the whole point of the page) ---------- */
+.split{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin:30px 0 8px}
+.sc{border-radius:var(--r);padding:20px 20px 18px;position:relative;overflow:hidden}
+.sc h3{margin:0 0 6px;font-size:17px}
+.sc p{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.6}
+.sc .tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.4px;
+  padding:3px 9px;border-radius:6px;margin-bottom:12px;text-transform:uppercase}
+.sc.bt{background:repeating-linear-gradient(135deg,rgba(255,255,255,.014) 0 8px,transparent 8px 16px),var(--card2);
+  border:1px solid var(--goldline)}
+.sc.bt .tag{background:var(--goldbg);color:var(--gold);border:1px solid var(--goldline)}
+.sc.live{background:linear-gradient(180deg,var(--tealbg),var(--card2) 70%);border:1px solid var(--tealline)}
+.sc.live .tag{background:#0b3b34;color:var(--teal);border:1px solid var(--tealline)}
+.vs{display:grid;place-items:center;font-size:26px;color:var(--ink3);font-weight:300;padding:0 2px}
+
+/* ---------- sections ---------- */
+section{margin:44px 0}
+.sec-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{font-size:clamp(20px,3vw,26px);margin:0;letter-spacing:-.2px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:7px;letter-spacing:.3px}
+.badge.bt{background:var(--goldbg);color:var(--gold);border:1px solid var(--goldline)}
+.badge.live{background:var(--tealbg);color:var(--teal);border:1px solid var(--tealline)}
+.badge.warn{background:#2c2113;color:#e3a64a;border:1px solid #4a3418}
+.sec-note{color:var(--ink3);font-size:14px;margin:0 0 18px;max-width:75ch}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+.rule b{display:block;font-size:14.5px;margin-bottom:3px}
+.rule span{font-size:13.5px;color:var(--ink2)}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .k{font-size:12.5px;color:var(--ink3);margin-bottom:4px}
+.kpi .v{font-size:23px;font-weight:700;letter-spacing:-.4px}
+.kpi.gold{border-color:var(--goldline);background:linear-gradient(180deg,var(--goldbg),var(--card) 80%)}
+.kpi.gold .v{color:var(--gold)}
+.kpi.teal{border-color:var(--tealline);background:linear-gradient(180deg,var(--tealbg),var(--card) 80%)}
+.kpi.teal .v{color:var(--teal)}
+.pos{color:var(--green)}.neg{color:var(--red)}
+
+/* table */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th,td{padding:10px 12px;text-align:right;white-space:nowrap}
+th{font-size:12px;font-weight:600;color:var(--ink3);background:var(--card2);border-bottom:1px solid var(--line);
+  position:sticky;top:0}
+tbody tr+tr td{border-top:1px solid #16202b}
+tbody tr:hover td{background:#0f1922}
+td.sym{font-weight:700;letter-spacing:.2px;direction:ltr;text-align:right}
+tr.total td{background:#0f1922;font-weight:700;border-top:1px solid var(--line2)}
+.dim{color:var(--ink3)}
+
+/* chart */
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px 6px;margin:16px 0}
+.chart .cap{font-size:12.5px;color:var(--ink3);padding:0 6px 6px;display:flex;justify-content:space-between;gap:10px}
+.chart svg{display:block;width:100%;height:auto;direction:ltr}
+
+/* notes */
+.notes{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:9px}
+.notes li{position:relative;padding-inline-start:22px;font-size:14.2px;color:var(--ink2);line-height:1.6}
+.notes li:before{content:"";position:absolute;inset-inline-start:6px;top:9px;width:5px;height:5px;
+  border-radius:50%;background:var(--ink3)}
+.notes li b{color:var(--ink);font-weight:600}
+
+/* live */
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.meta span{font-size:12.5px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 11px}
+.state{border-radius:12px;padding:22px;border:1px dashed var(--line2);background:var(--card2);
+  display:flex;gap:14px;align-items:flex-start;margin:16px 0}
+.state .ic{font-size:20px;line-height:1}
+.state b{display:block;margin-bottom:4px}
+.state p{margin:0;color:var(--ink2);font-size:14px;max-width:65ch}
+.dir{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px}
+.dir.buy{background:#0f2c22;color:var(--green);border:1px solid #1c4c39}
+.dir.sell{background:#2c1416;color:var(--red);border:1px solid #4d2225}
+
+footer{margin:60px 0 40px;padding-top:22px;border-top:1px solid var(--line);color:var(--ink3);font-size:13px}
+footer p{margin:0 0 6px}
+.hide{display:none!important}
+@media(max-width:720px){
+  .stamp{display:none}
+  .split{grid-template-columns:1fr;gap:10px}
+  .vs{padding:2px 0;font-size:20px}
+  .hero{padding-top:28px}
+  th,td{padding:9px 10px}
+}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Bot results", "url": "https://qalabi.github.io/bot-results/", "inLanguage": "en", "description": "Automated trading bot results: a backtest on historical prices, and a separate section for a paper ledger at real market prices.", "applicationCategory": "WebApplication", "operatingSystem": "Any"}</script>
+<meta property="og:type" content="website"><meta property="og:title" content="نتائج البوت: اختبار ودفتر ورقي حي"><meta property="og:description" content="نتائج بوت تداول آلي: اختبار رجعي على أسعار تاريخية، وقسم منفصل لدفتر ورقي بأسعار السوق الحقيقية."><meta property="og:url" content="https://qalabi.github.io/bot-results/">
+<style id="plexFont">/* One typeface across every site */
+html,body,button,input,select,textarea,h1,h2,h3,h4,h5,h6,p,li,td,th,a,span,div,strong,b,small,label{font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif !important}
+code,pre,kbd,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important}
+</style>
+<style>@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(/bot-results/brand/fonts/plex-ar-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+25CC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(/bot-results/brand/fonts/plex-lat-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url(/bot-results/brand/fonts/plex-ar-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+25CC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url(/bot-results/brand/fonts/plex-lat-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url(/bot-results/brand/fonts/plex-ar-600.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+25CC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url(/bot-results/brand/fonts/plex-lat-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url(/bot-results/brand/fonts/plex-ar-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+25CC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url(/bot-results/brand/fonts/plex-lat-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+<style id="typeScale">/* One typographic scale: 6 heading sizes + 3 for text */
+html{font-size:16px}
+body{font-size:15px;line-height:1.7}
+h1,h2,h3,h4,h5,h6{margin-block-start:0;line-height:1.25}
+h1{font-size:clamp(28px,2.4vw + 20px,52px) !important}
+h2{font-size:clamp(24px,1.9vw + 18px,40px) !important}
+h3{font-size:clamp(20px,1.3vw + 16px,30px) !important}
+h4{font-size:clamp(18px,0.9vw + 15px,24px) !important}
+h5{font-size:clamp(16px,0.5vw + 15px,20px) !important}
+h6{font-size:clamp(14.5px,0.3vw + 14px,17px) !important}
+.lead,.intro,.lede{font-size:clamp(15px,0.4vw + 14px,17px)}
+small,.note,.muted{font-size:13px}
+</style>
+<link rel="canonical" href="https://qalabi.github.io/bot-results/index-en.html"><link rel="alternate" hreflang="ar" href="https://qalabi.github.io/bot-results/"><link rel="alternate" hreflang="en" href="https://qalabi.github.io/bot-results/index-en.html"><link rel="alternate" hreflang="x-default" href="https://qalabi.github.io/bot-results/"></head>
+<body>
+
+<div class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="glyph">◈</span>
+      <span data-ar="نتائج البوت" data-en="Bot results">Bot results</span>
+    </div>
+    <div class="top-right">
+      <span class="stamp" id="topStamp"></span>
+      <button class="lang" id="langBtn" type="button">EN</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap"><noscript><div class="wrap" style="margin:18px auto;padding:14px 16px;border:1px solid #2a3550;border-radius:12px;line-height:1.9">
+<b>Numbers summary (shown without JavaScript):</b><br>
+Backtest: 1,108 trades over two years of historical prices, mean R per trade +0.028, total +31.4R, max drawdown 11.8R. No spread and no commission in the data.<br>
+Paper ledger: one closed trade, net 0.00 $, max drawdown 0.00 $, balance 10,028.90 USD, equity 10,028.90 USD, starting balance 10,000.00 USD, 0 open trades. The engine is stopped right now and these numbers are not updating themselves.<br>
+Last update of the backtest numbers: 10 December 2026 · 22:40. Last update of the paper ledger data: 11 December 2026 · 22:40.
+</div></noscript>
+
+  <div class="hero">
+    <span class="pill"><span class="dot"></span>
+      <span data-ar="صفحة نتائج · تحديث آلي" data-en="Results page, updated automatically">Results page, updated automatically</span>
+    </span>
+    <h1 data-ar="أرقام البوت: قاعدة ميكانيكية اختُبرت، ودفتر ورقي حي"
+        data-en="The bot's numbers: a mechanical rule tested, and a live paper ledger">The bot's numbers: a mechanical rule tested, and a live paper ledger</h1>
+    <p class="sub" data-ar="الصفحة دي فيها نوعين من الأرقام، ومقصود إنهم ما يتلخبطوش: اختبار لقاعدة ميكانيكية على أسعار قديمة — مش سجل البوت — وقسم تاني لدفتر ورقي شغال فعلاً. الاتنين مش فلوس حقيقية."
+       data-en="Two kinds of numbers live here, and they are deliberately kept apart: a test of a mechanical rule on old prices (not the bot's record), and a separate section for a paper ledger running for real. Neither is real money.">Two kinds of numbers live here, and they are deliberately kept apart: a test of a mechanical rule on old prices (not the bot's record), and a separate section for a paper ledger running for real. Neither is real money.</p>
+  </div>
+
+  <div class="split">
+    <div class="sc bt">
+      <div class="tag" data-ar="اختبار رجعي" data-en="Backtest">Backtest</div>
+      <h3 data-ar="أسعار قديمة، من غير فلوس" data-en="Old prices, no money">Old prices, no money</h3>
+      <p data-ar="القاعدة الميكانيكية اتشغّلت على أسعار تاريخية مسجّلة (آخر 10 أسابيع تقريباً). مفيش أمر اتنفّذ على سوق حقيقي، ومفيش سبريد ولا عمولة في البيانات."
+         data-en="The mechanical rule was replayed over recorded historical prices (roughly the last 10 weeks). No order was sent to a real market, and the data carries no spread or commission.">The mechanical rule was replayed over recorded historical prices (roughly the last 10 weeks). No order was sent to a real market, and the data carries no spread or commission.</p>
+    </div>
+    <div class="vs">≠</div>
+    <div class="sc live">
+      <div class="tag" data-ar="ورقي مباشر" data-en="Live paper">Live paper</div>
+      <h3 data-ar="دفتر ورقي بأسعار السوق الحقيقية" data-en="A paper ledger at real market prices">A paper ledger at real market prices</h3>
+      <p data-ar="مفيش حساب عند بروكر ومفيش أي أمر بيوصل لوسيط. البوت بيسجّل كل صفقة كأنه نفّذها بأسعار السوق الحقيقية، والفلوس وهمية. القسم ده بيتحدّث كل 15 دقيقة وكل ما صفقة تتقفل."
+         data-en="There is no broker account and no order ever reaches a broker. The bot records each trade as if it had filled it at real market prices, with virtual money. This section refreshes every 15 minutes and whenever a trade closes.">There is no broker account and no order ever reaches a broker. The bot records each trade as if it had filled it at real market prices, with virtual money. This section refreshes every 15 minutes and whenever a trade closes.</p>
+    </div>
+  </div>
+
+  <section id="rules">
+    <div class="sec-head">
+      <h2 data-ar="البوت بينفّذ إيه" data-en="What the bot executes">What the bot executes</h2>
+    </div>
+    <p class="sec-note" data-ar="البوت عنده قاعدة قرار واحدة واضحة، ومش بياخد إشارات من حد: بيدخل لما السعر يقفل فوق هاي اليوم اللي فات أو تحت اللو، والكسرة تكون لسه جديدة (أقل من 45 دقيقة)." data-en="The bot has one explicit decision rule and takes signals from nobody: it enters when price closes above yesterday's high or below yesterday's low, and only while that break is still fresh (under 45 minutes).">The bot has one explicit decision rule and takes signals from nobody: it enters when price closes above yesterday's high or below yesterday's low, and only while that break is still fresh (under 45 minutes).</p>
+    <div class="rules">
+      <div class="rule">
+        <b data-ar="3 أزواج بس" data-en="Three pairs only">Three pairs only</b>
+        <span data-ar="EURUSD و GBPUSD و USDJPY. الذهب والمعادن مرفوضة بالكود، مش بالاتفاق."
+              data-en="EURUSD, GBPUSD and USDJPY. Gold and metals are refused in code, not by agreement.">EURUSD, GBPUSD and USDJPY. Gold and metals are refused in code, not by agreement.</span>
+      </div>
+      <div class="rule">
+        <b data-ar="وقف 100 نقطة" data-en="100-pip stop">100-pip stop</b>
+        <span data-ar="وقف ثابت لكل صفقة، ومفيش هدف. الصفقة بتتقفل بالوقف أو بإغلاق النافذة."
+              data-en="A fixed stop on every trade, no take profit. A trade ends on its stop or at the window close.">A fixed stop on every trade, no take profit. A trade ends on its stop or at the window close.</span>
+      </div>
+      <div class="rule">
+        <b data-ar="نافذة 04:00–20:30 UTC" data-en="Window 04:00-20:30 UTC">Window 04:00-20:30 UTC</b>
+        <span data-ar="مفيش دخول خارجها، وأي صفقة لسه مفتوحة الساعة 22:30 بتتقفل عندها."
+              data-en="No entries outside it, and anything still open at 22:30 is closed then.">No entries outside it, and anything still open at 22:30 is closed then.</span>
+      </div>
+      <div class="rule">
+        <b data-ar="ورقي فقط" data-en="Paper only">Paper only</b>
+        <span data-ar="مفيش أي أمر بيوصل لبروكر. الحساب الحقيقي متلمسش، ومش هيتمس من غير كلمة صريحة لكل صفقة."
+              data-en="No order ever reaches a broker. The real account is untouched and stays untouched without an explicit word for each trade.">No order ever reaches a broker. The real account is untouched and stays untouched without an explicit word for each trade.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="backtest">
+    <div class="sec-head">
+      <h2 data-ar="١) الاختبار الرجعي" data-en="1) The backtest">1) The backtest</h2>
+      <span class="badge bt" data-ar="محاكاة على أسعار تاريخية، مش نتائج حقيقية" data-en="Replay on historical prices, not real results">Replay on historical prices, not real results</span>
+    </div>
+    <div class="sc bt" style="margin:0 0 20px">
+      <div class="tag" data-ar="تنبيه — اقرأ قبل الأرقام" data-en="Notice: read before the numbers">Notice: read before the numbers</div>
+      <p data-ar="الأرقام اللي تحت من إعادة تشغيل القاعدة الحالية على سنتين من أسعار تاريخية: تلات أزواج، وقف 100 نقطة، نافذة 04:00–20:30 UTC. مفيش سبريد ولا عمولة ولا سواب في البيانات، فالأرقام دي أحسن من الواقع شوية."
+         data-en="The numbers below come from replaying the current rule over two years of historical prices: three pairs, a 100-pip stop, and the 04:00-20:30 UTC window. The data carries no spread, commission or swap, so these numbers are a little better than reality.">The numbers below come from replaying the current rule over two years of historical prices: three pairs, a 100-pip stop, and the 04:00-20:30 UTC window. The data carries no spread, commission or swap, so these numbers are a little better than reality.</p>
+    </div>
+    <p class="sec-note" id="btNote"></p>
+
+    <div class="kpis" id="btKpis"></div>
+
+    <ul class="notes" id="btNotes"></ul>
+  </section>
+
+  <section id="live">
+    <div class="sec-head">
+      <h2 data-ar="٢) الدفتر الورقي" data-en="2) The paper ledger">2) The paper ledger</h2>
+      <span class="badge live" data-ar="ورقي: فلوس وهمية على أسعار حقيقية" data-en="Paper: virtual money at real prices">Paper: virtual money at real prices</span>
+      <span class="badge warn hide" id="staleBadge" data-ar="البيانات متأخرة" data-en="Data is stale">Data is stale</span>
+    </div>
+    <p class="sec-note" id="liveNote"></p>
+    <p class="sec-note hide" id="engineOffBox"></p>
+
+    <div id="openBox"></div>
+
+    <div id="liveBody"></div>
+
+    <div class="chart" id="liveChart"></div>
+  </section>
+
+  <footer>
+    <p><b data-ar="آخر تحديث لأرقام الاختبار:" data-en="Backtest numbers last updated:">Backtest numbers last updated:</b>
+       <span class="num" id="btStamp"></span></p>
+    <p><b data-ar="آخر تحديث لبيانات الدفتر الورقي:" data-en="Paper ledger last updated:">Paper ledger last updated:</b>
+       <span class="num" id="liveStamp"></span></p>
+    <p data-ar="الصفحة بتتحدّث من ملف بيانات بيكتبه البوت. الأرقام دي مش توصية استثمارية، والتداول بالرافعة المالية بيخسّر أسرع وأكتر مما تتوقع."
+       data-en="This page is driven by a data file the bot writes. None of it is investment advice, and leveraged trading loses faster and deeper than you expect.">This page is driven by a data file the bot writes. None of it is investment advice, and leveraged trading loses faster and deeper than you expect.</p>
+  
+<div id="masar-mail" style="max-width:1100px;margin:26px auto 10px;padding:0 16px"></div>
+</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var T = {
+    ar: {
+      gold: "الذهب", pairs: "الأزواج العشرة", total: "الإجمالي",
+      goldTrades: "عدد صفقات الذهب", goldWinrate: "نسبة الكسب على الذهب",
+      goldNet: "صافي الذهب", goldDd: "أقصى تراجع على الذهب",
+      trades: "صفقة", winrate: "نسبة الكسب", net: "الصافي", dd: "أقصى تراجع",
+      goldCurve: "الذهب: النتيجة التراكمية بالدولار (0.01 لوت)",
+      fxCurve: "الأزواج العشرة: النتيجة التراكمية بالدولار (0.01 لوت)",
+      liveNote: "دي مش أرقام الاختبار اللي فوق. دي صفقات البوت الورقي: بيسجّلها بأسعار السوق الحقيقية من غير أي أمر بيوصل لبروكر. القسم بيتحدّث من ملف بيانات البوت كل 15 دقيقة. لو الملف فاضي أو لسه ما اتنشرش، مش هتلاقي أرقام، ومش هتلاقي أصفار مكانها. مفيش دفتر ديمو لحد دلوقتي: لو أول tick على حساب ديمو عند الوسيط نجح، دفتر الديمو هو اللي بيتقاس، والدفتر الورقي بيتقاعد، والعدّاد يبدأ من صفر عليه (التفاصيل في FORWARD_TEST.md في الريبو).",
+      noTradesT: "الدفتر الورقي لسه ما دخلش ولا صفقة",
+      noTradesP: "البوت جاهز ومستني أول صفقة تتقفل. أول ما تتقفل صفقة، بتظهر هنا لوحدها: الزوج، الاتجاه، وقت الدخول والخروج، والنتيجة بالدولار، ومعاها منحنى الرصيد.",
+      noDataT: "لسه مفيش بيانات منشورة",
+      noDataP: "الملف اللي البوت بيكتبه لسه ما وصلش الصفحة. الأرقام بتظهر أول ما البوت يكتبه.",
+      errT: "مش قادر أحمّل بيانات الدفتر الورقي",
+      errP: "ملف البيانات مش موجود أو مش مقروء. الصفحة شغالة، والقسم ده بيرجع لوحده أول ما الملف يوصل.",
+      start: "رصيد البداية", balance: "الرصيد", equity: "الأسهم (Equity)", openPos: "صفقات مفتوحة",
+      tradeLog: "الصفقات المقفولة", pair: "الزوج", dir: "الاتجاه", open: "الدخول", close: "الخروج",
+      entry: "سعر الدخول", exit: "سعر الخروج", result: "النتيجة $", why: "سبب الإغلاق",
+      buy: "شراء", sell: "بيع",
+      liveCurve: "منحنى الرصيد (ورقي)",
+      stampLine: "آخر تحديث: ", noStamp: "–",
+      wStop: "ستوب", wSession: "إغلاق الجلسة", wManual: "يدوي", wTp: "هدف", wOther: "أخرى", wCloseAll: "إغلاق الكل",
+      wManualOutage: "إغلاق يدوي (توقف المحرّك)",
+      testMark: "صفقة اختبار، مش جزء من العدّ",
+      engineOff: "المحرّك متوقف دلوقتي: مفيش تشغيل تلقائي، والأرقام تحت مش بتتحدّث لوحدها. آخر تحديث مكتوب في الفوتر، والصفقة اللي في الجدول اتقفلت يدوي لأن المحرّك واقف.",
+      localTime: "الأوقات بتوقيت جهازك."
+    },
+    en: {
+      gold: "Gold", pairs: "Ten pairs", total: "Total",
+      goldTrades: "Gold · trades", goldWinrate: "Gold · win rate",
+      goldNet: "Gold · net", goldDd: "Gold · max drawdown",
+      trades: "trades", winrate: "Win rate", net: "Net", dd: "Max drawdown",
+      goldCurve: "Gold: cumulative result in USD (0.01 lot)",
+      fxCurve: "Ten pairs: cumulative result in USD (0.01 lot)",
+      liveNote: "These are not the backtest numbers above. These are the paper bot's own trades, recorded at real market prices with no order ever reaching a broker. The section is driven by a data file the bot writes every 15 minutes. If the file is empty or not published yet, you get no numbers, and no zeros standing in for them. There is no demo ledger yet: if a first tick on a broker demo account ever succeeds, the demo ledger becomes the one that counts, the paper ledger retires, and the counter starts from zero on it (see FORWARD_TEST.md in the repo).",
+      noTradesT: "The paper ledger has not traded yet",
+      noTradesP: "The bot is ready and waiting for the first closed trade. As soon as one closes it appears here on its own: pair, direction, entry and exit time, result in USD, plus the balance curve.",
+      noDataT: "No data published yet",
+      noDataP: "The file the bot writes has not reached the page yet. Numbers appear as soon as the bot writes it.",
+      errT: "Could not load the paper ledger data",
+      errP: "The data file is missing or unreadable. The page works, and this section fills itself in as soon as the file arrives.",
+      start: "Starting balance", balance: "Balance", equity: "Equity", openPos: "Open positions",
+      tradeLog: "Closed trades", pair: "Pair", dir: "Direction", open: "Opened", close: "Closed",
+      entry: "Entry", exit: "Exit", result: "Result $", why: "Closed by",
+      buy: "Buy", sell: "Sell",
+      liveCurve: "Balance curve (paper)",
+      stampLine: "Last updated: ", noStamp: "–",
+      wStop: "stop", wSession: "session close", wManual: "manual", wTp: "take profit", wOther: "other", wCloseAll: "close all",
+      wManualOutage: "Manual close (engine stopped)",
+      testMark: "test trade, not counted",
+      engineOff: "The engine is stopped right now: nothing runs automatically and these numbers are not updating themselves. The last update is in the footer, and the trade in the table was closed by hand because the engine is stopped.",
+      localTime: "Times shown in your device's timezone."
+    }
+  };
+  var lang = "en";
+
+  function t(k){ return (T[lang] && T[lang][k]) || T.ar[k] || k; }
+  function fmt(n, d){ if (n === null || n === undefined || isNaN(n)) return "–";
+    return Number(n).toLocaleString("en-US",{minimumFractionDigits:d===undefined?2:d,maximumFractionDigits:d===undefined?2:d}); }
+  function px(v){ if (v === null || v === undefined || isNaN(v)) return "–";
+    var a = Math.abs(Number(v)); return fmt(v, a >= 100 ? 2 : (a >= 10 ? 3 : 5)); }
+  function loc(){ return lang === "ar" ? "ar-u-nu-latn" : "en-GB"; }
+  function dlong(iso){ if (!iso) return "–";
+    var d = new Date(String(iso).slice(0,10) + "T12:00:00Z");
+    return d.toLocaleDateString(loc(), {day:"numeric", month:"long", year:"numeric"}); }
+  function hm(d){ var p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return p(d.getHours()) + ":" + p(d.getMinutes()); }
+  function dshort(d){ var p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return p(d.getDate()) + "/" + p(d.getMonth() + 1); }
+  function stampFull(x){ var d = new Date(x); if (isNaN(d)) return "–";
+    return d.toLocaleDateString(loc(), {day:"numeric", month:"long", year:"numeric"}) + " · " + hm(d); }
+  function money(n){ var v = fmt(Math.abs(n)); return (n>0?"+":n<0?"−":"") + v; }
+  function signCls(n){ return n>0?"pos":n<0?"neg":""; }
+
+  function applyLang(){
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "AR";
+    var nodes = document.querySelectorAll("[data-ar]");
+    for (var i=0;i<nodes.length;i++){
+      var el = nodes[i];
+      el.textContent = lang === "ar" ? el.getAttribute("data-ar") : el.getAttribute("data-en");
+    }
+    renderBacktest();
+    renderLive();
+    if (lastLive !== undefined) paintLive(lastLive);
+  }
+
+  /* ---------------- charts ---------------- */
+  function chart(host, pts, color, label, opts){
+    if (!pts || !pts.length){ host.innerHTML = ""; return; }
+    opts = opts || {};
+    var useZero = opts.zero !== false;
+    var W = 900, H = 210, P = {t:16,r:14,b:26,l:56};
+    var xs = pts.map(function(p){return p[0];}), ys = pts.map(function(p){return p[1];});
+    var x0 = Math.min.apply(null,xs), x1 = Math.max.apply(null,xs);
+    var y0 = Math.min.apply(null, useZero ? ys.concat([0]) : ys);
+    var y1 = Math.max.apply(null, useZero ? ys.concat([0]) : ys);
+    if (x1 === x0) x1 = x0 + 1;
+    var padY = (y1 - y0) * 0.12 || 1; y0 -= padY; y1 += padY;
+    var px = function(x){ return P.l + (x - x0) / (x1 - x0) * (W - P.l - P.r); };
+    var py = function(y){ return H - P.b - (y - y0) / (y1 - y0) * (H - P.t - P.b); };
+    var d = pts.map(function(p,i){ return (i?"L":"M") + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1); }).join(" ");
+    var baseY = (y0 < 0 && y1 > 0) ? py(0) : (H - P.b);
+    var area = d + " L" + px(x1).toFixed(1) + " " + baseY.toFixed(1) +
+               " L" + px(x0).toFixed(1) + " " + baseY.toFixed(1) + " Z";
+    var gid = "g" + Math.random().toString(36).slice(2,8);
+    var ticks = [y1, (y1+y0)/2, y0].map(function(v){
+      return '<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+py(v).toFixed(1)+'" y2="'+py(v).toFixed(1)+
+             '" stroke="#1b2734" stroke-width="1"/>' +
+             '<text x="'+(P.l-8)+'" y="'+(py(v)+4).toFixed(1)+'" fill="#71869b" font-size="11" text-anchor="end">'+fmt(v,0)+'</text>';
+    }).join("");
+    var zero = (y0 < 0 && y1 > 0) ? '<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+py(0)+'" y2="'+py(0)+'" stroke="#33465c" stroke-dasharray="4 4" stroke-width="1"/>' : "";
+    var fd = new Date(x0).toLocaleDateString(loc(),{day:"numeric",month:"short"});
+    var ld = new Date(x1).toLocaleDateString(loc(),{day:"numeric",month:"short"});
+    host.innerHTML = '<div class="cap"><span>'+label+'</span><span class="num">'+fd+' → '+ld+'</span></div>' +
+      '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img">' +
+      '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="'+color+'" stop-opacity=".28"/>' +
+      '<stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>' +
+      ticks + zero +
+      '<path d="'+area+'" fill="url(#'+gid+')"/>' +
+      '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  /* ---------------- backtest ---------------- */
+  function renderBacktest(){
+    var ar = (lang === "ar");
+    document.getElementById("btNote").textContent = ar
+      ? "1,108 صفقة على سنتين من أسعار تاريخية، على التلات أزواج بس، بوقف 100 نقطة ونافذة 04:00–20:30 UTC. مفيش سبريد ولا عمولة في البيانات، والنتيجة على الباكتست لوحده مش كفاية للحكم — عشان كده فيه قياس أمامي."
+      : "1,108 trades over two years of historical prices, on the three pairs only, with a 100-pip stop and the 04:00-20:30 UTC window. The data carries no spread and no commission, and the backtest alone is not enough to judge the rule, which is why there is a forward test.";
+    document.getElementById("btStamp").textContent = ar ? "10 ديسمبر 2026" : "10 Dec 2026";
+    document.getElementById("btKpis").innerHTML = [
+      kpi(ar ? "صفقات" : "Trades", "1,108", ""),
+      kpi(ar ? "متوسط R للصفقة" : "Mean R per trade", "+0.028", ""),
+      kpi(ar ? "المجموع" : "Total", "+31.4R", "gold"),
+      kpi(ar ? "أقصى هبوط" : "Max drawdown", "11.8R", "")
+    ].join("");
+    var N = ar ? [
+      "<b>الشرائح:</b> تدريب +0.035R، تحقق +0.022R، عيّنة محجوزة +0.022R (279 صفقة، +6.0R، نسبة كسب 47.7%، أقصى هبوط 5.2R). الشرايح التلاتة موجبة، وده أضعف من إننا نقول إن القاعدة مضمونة.",
+      "<b>القاعدة مش بتعمم على كل الأزواج:</b> نفس القاعدة على 10 أزواج طلعت +0.003R — يعني صفر. اللي جاب الرقم هو التلات أزواج.",
+      "<b>USDJPY لوحده جاب أغلب النتيجة:</b> +22.3R من +31.4R. ده تركيز في زوج واحد، مش اتساق.",
+      "<b>t = 1.9، أقل من 2.</b> يعني الباكتست لوحده مش دليل إحصائي كافي، ومش هنقول عليه ناجح.",
+      "<b>مفيش سبريد ولا عمولة ولا سواب</b> في البيانات، والأرقام دي بـ1% مخاطرة للصفقة وحد خسارة يومي 2%.",
+      "<b>الشريط اللي بيحكم:</b> 300 صفقة مقفولة، متوسط ≥ +0.02R، t ≥ 2، أقصى هبوط ≤ 15R — الأربعة مع بعض، وإلا يبقى فشل. الحكم بيتطبع من verdict.py على الدفتر المعتمد، مش على الباكتست، وبيستبعد أي صفقة معلّمة إنها تجريبية."
+    ] : [
+      "<b>Slices:</b> train +0.035R, validate +0.022R, held-out +0.022R (279 trades, +6.0R, 47.7% win, 5.2R max drawdown). All three positive, which is weaker than claiming the rule is safe.",
+      "<b>The rule does not generalise:</b> the same rule on ten pairs returns +0.003R, which is zero. The three pairs are what produced the number.",
+      "<b>USDJPY carried most of it:</b> +22.3R of the +31.4R. That is concentration in one pair, not consistency.",
+      "<b>t = 1.9, below 2.</b> The backtest on its own is not enough statistical evidence, and it is not called a success.",
+      "<b>No spread, commission or swap</b> in the data, and these numbers use 1% risk per trade with a 2% daily loss cap.",
+      "<b>The bar that decides:</b> 300 closed trades, mean at least +0.02R, t at least 2, max drawdown at most 15R, all four together or it fails. verdict.py prints that verdict from the ledger that counts, not from the backtest, and it skips any trade marked as a test trade."
+    ];
+    document.getElementById("btNotes").innerHTML = N.map(function(x){return "<li>"+x+"</li>";}).join("");
+  }
+  function kpi(k,v,cls){ return "<div class='kpi "+cls+"'><div class='k'>"+k+"</div><div class='v n'>"+v+"</div></div>"; }
+
+  /* ---------------- live ---------------- */
+  var lastLive;
+  function renderLive(){
+    document.getElementById("liveNote").textContent = t("liveNote");
+  }
+  function stateBox(icon, title, body){
+    return "<div class='state'><div class='ic'>"+icon+"</div><div><b>"+title+"</b><p>"+body+"</p></div></div>";
+  }
+  function paintOpen(data){
+    var box = document.getElementById("openBox");
+    if (!box) { return; }
+    var rows = (data && Array.isArray(data.open)) ? data.open : [];
+    if (!rows.length) { box.innerHTML = ""; return; }
+    var ar = (lang === "ar");
+    var h = "<div class='state'><div class='ic'>▸</div><div><b>" + (ar ? "صفقات مفتوحة دلوقتي" : "Open right now") + "</b><p>";
+    rows.forEach(function(o){
+      var dir = (o.direction === "buy") ? (ar ? "شراء" : "buy") : (ar ? "بيع" : "sell");
+      h += o.symbol + " " + dir + " " + o.volume +
+           " · " + (ar ? "دخول" : "entry") + " " + o.open_price +
+           " · " + (ar ? "وقف" : "stop") + " " + o.sl +
+           (o.price ? (" · " + (ar ? "دلوقتي" : "now") + " " + o.price) : "") +
+           (o.test ? (" <b>" + (ar ? "— صفقة اختبار، مش جزء من العدّ" : "— test trade, not counted") + "</b>") : "") +
+           "<br>";
+    });
+    h += "</p></div></div>";
+    box.innerHTML = h;
+  }
+
+  function paintLive(data){
+    paintOpen(data);
+    var offBox = document.getElementById("engineOffBox");
+    if (offBox) {
+      if (data && data.engine_disabled === true) {
+        offBox.textContent = t("engineOff");
+        offBox.classList.remove("hide");
+      } else {
+        offBox.textContent = "";
+        offBox.classList.add("hide");
+      }
+    }
+    var body = document.getElementById("liveBody");
+    var stampEl = document.getElementById("liveStamp");
+    var topEl = document.getElementById("topStamp");
+
+    if (data && data.__error){
+      stampEl.textContent = t("noStamp");
+      body.innerHTML = stateBox("⚠", t("errT"), t("errP"));
+      topEl.textContent = "";
+      return;
+    }
+    var trades = (data && Array.isArray(data.trades)) ? data.trades.slice() : [];
+    var gen = data && data.generated_at ? new Date(data.generated_at) : null;
+    var genTxt = gen ? stampFull(gen) : t("noStamp");
+    stampEl.textContent = genTxt;
+    topEl.textContent = gen ? t("stampLine") + genTxt : "";
+
+    var stale = gen && (Date.now() - gen.getTime() > 36*3600*1000);
+    document.getElementById("staleBadge").classList.toggle("hide", !stale);
+
+    if (!gen && !trades.length){
+      body.innerHTML = stateBox("◷", t("noDataT"), t("noDataP"));
+      return;
+    }
+    if (!trades.length){
+      var acc = (data && data.account) || {};
+      var extra = "";
+      if (acc.starting_balance) extra = "<br><span class='dim'>"+t("start")+": <span class='num'>"+fmt(acc.starting_balance)+" "+ (acc.currency||"USD") +"</span></span>";
+      body.innerHTML = stateBox("◷", t("noTradesT"), t("noTradesP") + extra);
+      return;
+    }
+
+    trades.sort(function(a,b){ return new Date(a.close_time||a.exit_time) - new Date(b.close_time||b.exit_time); });
+    var start = (data.account && data.account.starting_balance) || 0;
+    var net = 0, wins = 0, curve = [], peak = -Infinity, dd = 0, run = start;
+    trades.forEach(function(tr){
+      if (tr.test) { return; }
+      var v = Number(tr.net_usd !== undefined && tr.net_usd !== null ? tr.net_usd : (tr.profit_usd||0));
+      net += v; if (v > 0) wins++;
+      run += v; curve.push([new Date(tr.close_time||tr.exit_time).getTime(), run]);
+      peak = Math.max(peak, run); dd = Math.min(dd, run - peak);
+    });
+    if (!start) curve = curve.map(function(p){ return [p[0], p[1]]; });
+
+    var acc2 = data.account || {};
+    var ccy = acc2.currency || "USD";
+    var kp = [];
+    kp.push(kpi(t("tradeLog"), fmt(trades.length,0), "teal"));
+    kp.push(kpi(t("net"), money(net) + " $", ""));
+    var counted = trades.filter(function(tr){ return !tr.test; }).length;
+    kp.push(kpi(t("winrate"), counted ? fmt(100*wins/counted,1) + "%" : "–", ""));
+    kp.push(kpi(t("dd"), money(dd) + " $", ""));
+    var meta = [];
+    if (acc2.balance != null) meta.push(t("balance")+" <span class='n'>"+fmt(acc2.balance)+"</span> "+ccy);
+    if (acc2.equity != null) meta.push(t("equity")+" <span class='n'>"+fmt(acc2.equity)+"</span> "+ccy);
+    if (acc2.open_positions != null) meta.push(t("openPos")+" <span class='n'>"+fmt(acc2.open_positions,0)+"</span>");
+    if (acc2.starting_balance != null) meta.push(t("start")+" <span class='n'>"+fmt(acc2.starting_balance)+"</span> "+ccy);
+
+    var rows = trades.slice().reverse().map(function(tr){
+      var d = String(tr.direction||tr.side||"").toLowerCase();
+      var v = Number(tr.net_usd !== undefined && tr.net_usd !== null ? tr.net_usd : (tr.profit_usd||0));
+      var why = String(tr.close_reason||"other");
+      var wmap = {stop:t("wStop"), session_close:t("wSession"), session:t("wSession"), manual:t("wManual"), take_profit:t("wTp"), tp:t("wTp"), closeall:t("wCloseAll"), manual_close_outage:t("wManualOutage")};
+      var when = function(x){ if (!x) return "–"; var d = new Date(x);
+        return isNaN(d) ? "–" : dshort(d) + " · " + hm(d); };
+      return "<tr><td class='sym'>"+ (tr.symbol||"–") +"</td>"+
+        "<td><span class='dir "+(d.indexOf("buy")===0?"buy":"sell")+"'>"+(d.indexOf("buy")===0?t("buy"):t("sell"))+"</span></td>"+
+        "<td class='n dim'>"+when(tr.open_time)+"</td>"+
+        "<td class='n dim'>"+when(tr.close_time||tr.exit_time)+"</td>"+
+        "<td class='n'>"+px(tr.open_price)+"</td>"+
+        "<td class='n'>"+px(tr.close_price)+"</td>"+
+        "<td class='n "+signCls(v)+"'>"+money(v)+"</td>"+
+        "<td class='dim'>"+(wmap[why]||t("wOther"))+(tr.test ? (" · "+t("testMark")) : "")+"</td></tr>";
+    }).join("");
+
+    body.innerHTML =
+      "<div class='kpis'>"+kp.join("")+"</div>" +
+      (meta.length ? "<div class='meta'>"+meta.map(function(m){return "<span>"+m+"</span>";}).join("")+"</div>" : "") +
+      "<div class='chart' id='liveChart'></div>" +
+      "<h3 style='font-size:17px;margin:22px 0 10px'>"+t("tradeLog")+" <span class='dim' style='font-size:12.5px;font-weight:400'>· "+t("localTime")+"</span></h3>" +
+      "<div class='tw'><table><thead><tr>"+
+        "<th>"+t("pair")+"</th><th>"+t("dir")+"</th><th>"+t("open")+"</th><th>"+t("close")+"</th>"+
+        "<th>"+t("entry")+"</th><th>"+t("exit")+"</th><th>"+t("result")+"</th><th>"+t("why")+"</th>"+
+      "</tr></thead><tbody>"+rows+"</tbody></table></div>";
+
+    chart(document.getElementById("liveChart"), curve, "#38c6a8", t("liveCurve"), {zero:false});
+  }
+
+  function loadLive(){
+    var url = "data/live.json";
+    fetch(url + "?v=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ if (!r.ok) throw new Error("http "+r.status); return r.json(); })
+      .then(function(j){ lastLive = j; paintLive(j); })
+      .catch(function(){ lastLive = {__error:true}; paintLive(lastLive); });
+  }
+
+  document.getElementById("langBtn").addEventListener("click", function(){
+    location.href = "./";
+  });
+
+  applyLang();
+  loadLive();
+  var rz; window.addEventListener("resize", function(){
+    clearTimeout(rz);
+    rz = setTimeout(function(){
+      if (lastLive && !lastLive.__error && Array.isArray(lastLive.trades) && lastLive.trades.length) paintLive(lastLive);
+    }, 250);
+  });
+})();
+</script>
+<script src="https://qalabi.github.io/masar-mail.js?v=3" defer></script>
+  <p style="text-align:center;margin:18px 0;font-size:15px"><a href="shadow.html" data-ar="قياس طرق الدخول (ظلّ) — نتائج محاكاة A/B/C" data-en="Entry-method measurement (shadow) — A/B/C simulation results">Entry-method measurement (shadow) — A/B/C simulation results</a></p>
+</body>
+</html>
