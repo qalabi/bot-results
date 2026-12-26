@@ -378,6 +378,7 @@ small,.note,.muted{font-size:13px}
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "AR";
+    if(window.__qmailRender){try{window.__qmailRender(lang==="en"?"en":"ar")}catch(e){}}
     var nodes = document.querySelectorAll("[data-ar]");
     for (var i=0;i<nodes.length;i++){
       var el = nodes[i];
