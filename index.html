@@ -191,8 +191,8 @@ small,.note,.muted{font-size:13px}
 <main class="wrap"><noscript><div class="wrap" style="margin:18px auto;padding:14px 16px;border:1px solid #2a3550;border-radius:12px;line-height:1.9">
 <b>ملخص الأرقام (بيظهر من غير جافاسكريبت):</b><br>
 الاختبار الرجعي: 1,108 صفقة على سنتين من أسعار تاريخية، متوسط R للصفقة +0.028، المجموع +31.4R، أقصى هبوط 11.8R. مفيش سبريد ولا عمولة في البيانات.<br>
-الدفتر الورقي: صفقة واحدة مقفولة، الصافي 0.00 $، أقصى تراجع 0.00 $، الرصيد 10,028.90 USD، حقوق الملكية 10,028.90 USD، رصيد البداية 10,000.00 USD، صفقات مفتوحة 0. المحرّك متوقف دلوقتي والأرقام مش بتتحدّث لوحدها.<br>
-آخر تحديث لأرقام الاختبار: 10 ديسمبر 2026 · 22:40. آخر تحديث لبيانات الدفتر الورقي: 11 ديسمبر 2026 · 22:40.
+الدفتر الورقي: صفقة واحدة مقفولة، الصافي −33.15 $، أقصى تراجع −33.15 $، الرصيد 9,966.85 USD، حقوق الملكية 9,966.85 USD، رصيد البداية 10,000.00 USD، صفقات مفتوحة 0. التنفيذ يدوي دلوقتي، والأرقام بتتحدّث لما وكيل التداول ينشر ملف جديد.<br>
+آخر تحديث لأرقام الاختبار: 10 ديسمبر 2026 · 22:40. آخر تحديث لبيانات الدفتر الورقي: 28 ديسمبر 2026 · 15:45.
 </div></noscript>
 
   <div class="hero">
@@ -548,6 +548,10 @@ small,.note,.muted{font-size:13px}
     kp.push(kpi(t("net"), money(net) + " $", ""));
     var counted = trades.filter(function(tr){ return !tr.test; }).length;
     kp.push(kpi(t("winrate"), counted ? fmt(100*wins/counted,1) + "%" : "–", ""));
+    var tot = (data && data.totals) || {};
+    if (typeof tot.max_drawdown_usd === 'number' && isFinite(tot.max_drawdown_usd)) {
+      dd = Math.min(dd, tot.max_drawdown_usd);   /* الحقل المحسوب في الملف، والأعمق بينه وبين حساب الصفحة */
+    }
     kp.push(kpi(t("dd"), money(dd) + " $", ""));
     var meta = [];
     if (acc2.balance != null) meta.push(t("balance")+" <span class='n'>"+fmt(acc2.balance)+"</span> "+ccy);
