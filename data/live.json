@@ -1,65 +1,70 @@
 {
  "schema": 1,
- "generated_at": "2026-12-11T20:40:00Z",
- "mode": "paper",
- "session_status": "engine_off",
+ "generated_at": "2026-12-28T13:45:00Z",
+ "mode": "demo",
+ "session_status": "manual_execution",
  "engine_disabled": true,
  "account": {
-  "type": "paper",
+  "type": "demo",
+  "login": "616840",
+  "server": "FusionMarkets-Demo",
   "currency": "USD",
   "starting_balance": 10000.0,
-  "balance": 10028.9,
-  "equity": 10028.9,
+  "balance": 9966.85,
+  "equity": 9966.85,
   "open_positions": 0
  },
  "open": [],
  "trades": [
   {
-   "id": 1001,
-   "symbol": "GBPUSD",
+   "id": 710649069,
+   "symbol": "EURJPY",
    "direction": "sell",
-   "volume": 0.1,
-   "open_time": "2026-12-11T07:46:15Z",
-   "close_time": "2026-12-11T20:30:00Z",
-   "open_price": 1.29463,
-   "close_price": 1.29174,
-   "net_usd": 28.9,
-   "net": 28.9,
-   "r": 0.289,
-   "close_reason": "manual_close_outage",
-   "test": true
+   "volume": 0.31,
+   "open_time": "2026-12-23T16:12:00Z",
+   "close_time": "2026-12-24T07:05:00Z",
+   "open_price": 172.784,
+   "close_price": 172.92,
+   "price_usd": -26.01,
+   "swap_usd": -5.7,
+   "commission_usd": -1.44,
+   "net_usd": -33.15,
+   "net": -33.15,
+   "r": -0.663,
+   "close_reason": "manual",
+   "note": "اتقفلت يدوي ٢٤/١٢ ٠٧:٠٥ UTC على 172.920. السواب المتراكم كان −5.70$."
   }
  ],
  "totals": {
-  "closed_trades": 0,
+  "closed_trades": 1,
   "wins": 0,
-  "losses": 0,
+  "losses": 1,
   "win_rate": 0.0,
-  "net_usd": 0.0,
+  "net_usd": -33.15,
   "gross_profit_usd": 0.0,
-  "gross_loss_usd": 0.0,
-  "max_drawdown_usd": 0.0,
+  "gross_loss_usd": -33.15,
+  "max_drawdown_usd": -33.15,
   "best_trade_usd": 0.0,
-  "worst_trade_usd": 0.0,
-  "avg_trade_usd": 0.0
+  "worst_trade_usd": -33.15,
+  "avg_trade_usd": -33.15
  },
  "equity_curve": [
   {
-   "t": "2026-12-11T07:46:15Z",
+   "t": "2026-12-07T00:00:00Z",
    "balance": 10000.0
   },
   {
-   "t": "2026-12-11T20:30:00Z",
-   "balance": 10028.9
+   "t": "2026-12-24T07:05:00Z",
+   "balance": 9966.85
   }
  ],
  "days": [
   {
-   "date": "2026-12-11",
-   "trades": 0,
-   "net_usd": 0.0,
-   "balance": 10028.9
+   "date": "2026-12-24",
+   "trades": 1,
+   "net_usd": -33.15,
+   "balance": 9966.85
   }
  ],
- "notes": "المحرّك متوقف: مفيش تشغيل تلقائي. الصفقة التجريبية 1001 (GBPUSD بيع 0.10) اتقفلت يدوي 20:30 UTC بسبب توقف التشغيل، بسعر 1.29174، بصافي +28.90$. الصفقة معلّمة test فمش داخلة في العدّ (closed_trades = 0)."
+ "notes": "الحساب ده ديمو حقيقي على MT5 (رقم 616840، سيرفر FusionMarkets-Demo) — مش محاكاة. التنفيذ يدوي بإيد، مش محرّك تلقائي، عشان كده engine_disabled = true. الرصيد 9,966.85$ من إيداع 10,000$ بتاريخ ٧ ديسمبر. صفقة واحدة مقفولة: EURJPY بيع 0.31 من 172.784، سعر −26.01$ + سواب −5.70$ + عمولة −1.44$ = −33.15$، اتقفلت يدوي ٢٤ ديسمبر ٠٧:٠٥ UTC على 172.920. وقت فتح الصفقة مسجّل وقت إرسال أمر الليميت (٢٣/١٢ ٤:١٢ م UTC)؛ وقت التنفيذ الفعلي مش مسجّل بدقة في الترمينال. فيه كمان أمر اختبار بالغلط يوم ٢١/١٢ اتقفل على 0.00$ ومش محسوب هنا. الأرقام دي منفصلة تمامًا عن جدول محاكاة A/B/C في صفحة الظل."
 }
