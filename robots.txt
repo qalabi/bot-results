@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
 Sitemap: https://qalabi.github.io/bot-results/sitemap.xml
+
+Sitemap: https://sitemap-3cg.pages.dev/sitemap.xml
