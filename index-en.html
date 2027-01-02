@@ -477,7 +477,7 @@ Last update of the backtest numbers: 10 December 2026 · 22:40. Last update of t
       h += o.symbol + " " + dir + " " + o.volume +
            " · " + (ar ? "دخول" : "entry") + " " + o.open_price +
            " · " + (ar ? "وقف" : "stop") + " " + o.sl +
-           (o.price ? (" · " + (ar ? "دلوقتي" : "now") + " " + o.price) : "") +
+           (o.price ? (" · " + (ar ? "الآن" : "now") + " " + o.price) : "") +
            (o.test ? (" <b>" + (ar ? "— صفقة اختبار، لا جزء من العدّ" : "— test trade, not counted") + "</b>") : "") +
            "<br>";
     });
